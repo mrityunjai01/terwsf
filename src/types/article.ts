@@ -30,6 +30,7 @@ export type Article = {
   published: boolean;
   publishedAt: Date | null;
   updatedAt: Date;
+  readingTimeMinutes: number;
   seoTitle?: string;
   seoDescription?: string;
 };

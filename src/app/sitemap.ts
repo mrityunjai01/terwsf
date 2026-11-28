@@ -12,7 +12,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: "daily" as const,
     priority: 0.8,
   }));
-  const categoryUrls = CATEGORIES.map((category) => ({
+  const categoryUrls = CATEGORIES.filter((category) =>
+    publishedArticles.some((article) => article.categories.some((item) => item.name === category)),
+  ).map((category) => ({
     url: `${site.url}/${categorySlug(category)}`,
     changeFrequency: "hourly" as const,
     priority: 0.8,

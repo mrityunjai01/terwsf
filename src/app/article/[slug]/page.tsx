@@ -53,39 +53,45 @@ export default async function ArticlePage({ params }: Props) {
   const url = `${site.url}/article/${article.slug}`;
   const relatedArticles = await getRelatedArticles(article);
   const categoryUrl = `${site.url}/${categorySlug(article.category)}`;
+  const breadcrumbJsonLd = {
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: site.url },
+      { "@type": "ListItem", position: 2, name: article.category, item: categoryUrl },
+      { "@type": "ListItem", position: 3, name: article.title, item: url },
+    ],
+  };
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": article.articleType,
-    headline: article.title,
-    description: article.dek,
-    articleSection: article.category,
-    image: [article.heroImageUrl],
-    ...(article.publishedAt ? { datePublished: article.publishedAt.toISOString() } : {}),
-    dateModified: article.updatedAt.toISOString(),
-    author: [
+    "@graph": [
       {
-        "@type": "Person",
-        name: article.writtenBy.name,
-        url: `${site.url}/authors/${article.writtenBy.slug}`,
+        "@type": article.articleType,
+        headline: article.title,
+        description: article.dek,
+        articleSection: article.category,
+        image: [article.heroImageUrl],
+        ...(article.publishedAt ? { datePublished: article.publishedAt.toISOString() } : {}),
+        dateModified: article.updatedAt.toISOString(),
+        author: [
+          {
+            "@type": "Person",
+            name: article.writtenBy.name,
+            url: `${site.url}/authors/${article.writtenBy.slug}`,
+          },
+        ],
+        reviewedBy: [
+          {
+            "@type": "Person",
+            name: article.reviewedBy.name,
+            url: `${site.url}/authors/${article.reviewedBy.slug}`,
+          },
+        ],
+        publisher: { "@type": "Organization", name: site.name, url: site.url },
+        mainEntityOfPage: { "@type": "WebPage", "@id": url },
+        breadcrumb: { "@id": `${url}#breadcrumb` },
       },
+      { ...breadcrumbJsonLd, "@id": `${url}#breadcrumb` },
     ],
-    reviewedBy: [
-      {
-        "@type": "Person",
-        name: article.reviewedBy.name,
-        url: `${site.url}/authors/${article.reviewedBy.slug}`,
-      },
-    ],
-    publisher: { "@type": "Organization", name: site.name, url: site.url },
-    mainEntityOfPage: { "@type": "WebPage", "@id": url },
-    breadcrumb: {
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Home", item: site.url },
-        { "@type": "ListItem", position: 2, name: article.category, item: categoryUrl },
-        { "@type": "ListItem", position: 3, name: article.title, item: url },
-      ],
-    },
   };
   return (
     <main className="page">
@@ -106,11 +112,17 @@ export default async function ArticlePage({ params }: Props) {
             <Link href={`/authors/${article.writtenBy.slug}`}>{article.writtenBy.name}</Link> ·
             Reviewed by{" "}
             <Link href={`/authors/${article.reviewedBy.slug}`}>{article.reviewedBy.name}</Link> ·{" "}
+            Reading time: {article.readingTimeMinutes} min ·{" "}
             {article.publishedAt
-              ? `Published ${article.publishedAt.toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}`
+              ? `Published ${article.publishedAt.toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC", timeZoneName: "short" })}`
               : "Unpublished preview"}{" "}
             · Updated{" "}
-            {article.updatedAt.toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}
+            {article.updatedAt.toLocaleString("en-US", {
+              dateStyle: "medium",
+              timeStyle: "short",
+              timeZone: "UTC",
+              timeZoneName: "short",
+            })}
           </div>
         </header>
         <Image

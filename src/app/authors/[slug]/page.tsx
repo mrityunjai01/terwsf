@@ -41,10 +41,21 @@ export default async function AuthorPage({ params }: Props) {
       article.writtenBy.slug === author.slug || article.reviewedBy.slug === author.slug,
   );
   const writtenCount = articles.filter((article) => article.writtenBy.slug === author.slug).length;
+  const authorJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: author.name,
+    description: author.bio,
+    url: `${site.url}/authors/${author.slug}`,
+  };
 
   return (
     <main className="page">
       <div className="container">
+        <nav className="meta breadcrumbs" aria-label="Breadcrumb">
+          <Link href="/">Home</Link> <span aria-hidden="true">/</span> <Link href="/authors">Authors</Link>{" "}
+          <span aria-hidden="true">/</span> <span>{author.name}</span>
+        </nav>
         <section className="author-profile">
           <div className="eyebrow">Editorial contributor</div>
           <h1>{author.name}</h1>
@@ -54,6 +65,7 @@ export default async function AuthorPage({ params }: Props) {
             {articles.length === 1 ? "article" : "articles"} contributed
           </p>
         </section>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(authorJsonLd) }} />
 
         <section className="author-work" aria-labelledby="author-work-heading">
           <div className="section-heading">

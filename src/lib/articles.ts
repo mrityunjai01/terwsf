@@ -29,13 +29,18 @@ function toArticle(
   const articleCategories = categoryRows.filter(Boolean);
   const primaryCategory = articleCategories[0];
   if (!writtenBy || !reviewedBy || !primaryCategory) return null;
+  const body = parseBody(row.body);
+  const readingTimeMinutes = Math.max(
+    1,
+    Math.ceil(body.join(" ").trim().split(/\s+/).filter(Boolean).length / 200),
+  );
 
   return {
     id: row.id,
     slug: row.slug,
     title: row.title,
     dek: row.dek,
-    body: parseBody(row.body),
+    body,
     section: row.section,
     articleType: row.articleType as Article["articleType"],
     category: primaryCategory.name as Article["category"],
@@ -53,6 +58,7 @@ function toArticle(
     published: row.published,
     publishedAt: row.publishedAt,
     updatedAt: row.updatedAt,
+    readingTimeMinutes,
     seoTitle: row.seoTitle ?? undefined,
     seoDescription: row.seoDescription ?? undefined,
   };
