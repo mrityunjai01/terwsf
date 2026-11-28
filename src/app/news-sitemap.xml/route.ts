@@ -1,5 +1,8 @@
 import { getPublishedArticles } from "@/src/lib/articles";
 import { site } from "@/src/lib/site";
+import type { Article } from "@/src/types/article";
+
+export const dynamic = "force-dynamic";
 
 function escapeXml(value: string) {
   return value
@@ -12,9 +15,14 @@ function escapeXml(value: string) {
 
 export async function GET() {
   const cutoff = Date.now() - 48 * 60 * 60 * 1000;
-  const articles = (await getPublishedArticles())
-    .filter((article) => article.publishedAt !== null && article.publishedAt.getTime() >= cutoff)
-    .slice(0, 1000);
+  let articles: Article[] = [];
+  try {
+    articles = (await getPublishedArticles())
+      .filter((article) => article.publishedAt !== null && article.publishedAt.getTime() >= cutoff)
+      .slice(0, 1000);
+  } catch (error) {
+    console.error("Unable to load articles for the news sitemap", error);
+  }
   const urls = articles
     .map((article) => {
       const publishedAt = article.publishedAt;
