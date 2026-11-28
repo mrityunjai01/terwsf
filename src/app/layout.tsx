@@ -35,7 +35,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
                   </Link>
                 ))}
                 <Link href="/authors">Authors</Link>
-                <Link href="/admin">Admin</Link>
+                {process.env.NODE_ENV !== "production" && <Link href="/admin">Admin</Link>}
               </nav>
             </div>
           </header>

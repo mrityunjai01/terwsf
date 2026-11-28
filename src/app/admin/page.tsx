@@ -1,8 +1,11 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 
 export const metadata = { title: "Admin", robots: { index: false, follow: false } };
 
 export default function AdminPage() {
+  if (process.env.NODE_ENV === "production") notFound();
+
   return (
     <main className="page">
       <div className="container">
