@@ -1,10 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { publishArticle } from "@/src/app/admin/actions";
+import { getAllArticles } from "@/src/lib/articles";
 
 export const metadata = { title: "Admin", robots: { index: false, follow: false } };
+export const dynamic = "force-dynamic";
 
-export default function AdminPage() {
+export default async function AdminPage() {
   if (process.env.NODE_ENV === "production") notFound();
+
+  const articles = await getAllArticles();
 
   return (
     <main className="page">
@@ -19,16 +24,58 @@ export default function AdminPage() {
           </Link>
         </div>
         <p className="dek">
-          The editorial queue will appear here once authentication and the PostgreSQL-backed article
-          repository are connected.
+          Drafts and published stories ordered by their latest editorial change.
         </p>
-        <section className="admin-empty" aria-live="polite">
-          <h2>No articles loaded</h2>
-          <p>
-            This dashboard is intentionally empty. Connect the admin data access layer to Drizzle
-            before displaying drafts or published stories.
-          </p>
-        </section>
+        {articles.length > 0 ? (
+          <section aria-label="Editorial queue">
+            <table className="admin-table">
+              <thead>
+                <tr>
+                  <th>Article</th>
+                  <th>Status</th>
+                  <th>Last changed</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {articles.map((article) => (
+                  <tr key={article.id}>
+                    <td>
+                      <Link href={`/article/${article.slug}`}>{article.title}</Link>
+                      <div className="meta">{article.category}</div>
+                    </td>
+                    <td>
+                      <span className={`status${article.published ? "" : " draft"}`}>
+                        {article.published ? "Published" : "Draft"}
+                      </span>
+                    </td>
+                    <td>
+                      {article.updatedAt.toLocaleString("en-US", {
+                        dateStyle: "medium",
+                        timeStyle: "short",
+                      })}
+                    </td>
+                    <td>
+                      {!article.published && (
+                        <form action={publishArticle}>
+                          <input type="hidden" name="articleId" value={article.id} />
+                          <button type="submit">Publish</button>
+                        </form>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+        ) : (
+          <section className="admin-empty" aria-live="polite">
+            <h2>No articles loaded</h2>
+            <p>
+              Connect article records to Supabase and they will appear here in latest-change order.
+            </p>
+          </section>
+        )}
       </div>
     </main>
   );
