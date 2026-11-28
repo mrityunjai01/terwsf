@@ -1,4 +1,31 @@
-import { boolean, index, integer, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import {
+  boolean,
+  index,
+  integer,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uuid,
+} from "drizzle-orm/pg-core";
+
+export const categories = pgTable("categories", {
+  slug: text("slug").primaryKey(),
+  name: text("name").notNull().unique(),
+  description: text("description").notNull(),
+});
+
+export const authors = pgTable("authors", {
+  slug: text("slug").primaryKey(),
+  name: text("name").notNull(),
+  role: text("role").notNull(),
+  bio: text("bio").notNull(),
+});
+
+export const tags = pgTable("tags", {
+  slug: text("slug").primaryKey(),
+  name: text("name").notNull().unique(),
+});
 
 export const articles = pgTable(
   "articles",
@@ -36,3 +63,35 @@ export const articleRevisions = pgTable("article_revisions", {
   revisionNumber: integer("revision_number").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+export const articleCategories = pgTable(
+  "article_categories",
+  {
+    articleId: uuid("article_id")
+      .notNull()
+      .references(() => articles.id, { onDelete: "cascade" }),
+    categorySlug: text("category_slug")
+      .notNull()
+      .references(() => categories.slug, { onDelete: "cascade" }),
+  },
+  (table) => [
+    primaryKey({ columns: [table.articleId, table.categorySlug] }),
+    index("article_categories_category_idx").on(table.categorySlug),
+  ],
+);
+
+export const articleTags = pgTable(
+  "article_tags",
+  {
+    articleId: uuid("article_id")
+      .notNull()
+      .references(() => articles.id, { onDelete: "cascade" }),
+    tagSlug: text("tag_slug")
+      .notNull()
+      .references(() => tags.slug, { onDelete: "cascade" }),
+  },
+  (table) => [
+    primaryKey({ columns: [table.articleId, table.tagSlug] }),
+    index("article_tags_tag_idx").on(table.tagSlug),
+  ],
+);
