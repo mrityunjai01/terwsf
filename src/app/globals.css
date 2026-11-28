@@ -206,6 +206,25 @@ p {
 .article-body p {
   line-height: 1.7;
 }
+.author-profile {
+  max-width: 760px;
+  padding-bottom: 46px;
+  border-bottom: 1px solid var(--line);
+}
+.author-profile h1 {
+  margin-top: 16px;
+}
+.author-work {
+  padding-top: 42px;
+}
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+.section-heading h2 {
+  margin-top: 10px;
+}
 .source {
   border-left: 3px solid var(--accent);
   padding-left: 14px;

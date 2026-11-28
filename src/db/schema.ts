@@ -36,7 +36,6 @@ export const articles = pgTable(
     dek: text("dek").notNull(),
     body: text("body").notNull(),
     section: text("section").notNull(),
-    category: text("category").notNull(),
     articleType: text("article_type").notNull(),
     writtenByAuthorSlug: text("written_by_author_slug").notNull(),
     reviewedByAuthorSlug: text("reviewed_by_author_slug").notNull(),
@@ -95,3 +94,4 @@ export const articleTags = pgTable(
     index("article_tags_tag_idx").on(table.tagSlug),
   ],
 );
+

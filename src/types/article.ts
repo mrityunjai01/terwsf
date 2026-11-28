@@ -4,6 +4,12 @@ export type Author = {
   bio?: string;
 };
 
+export type ArticleCategory = {
+  slug: string;
+  name: "Markets" | "Companies" | "Technology" | "Economy" | "Policy";
+  description: string;
+};
+
 export type Article = {
   id: string;
   slug: string;
@@ -14,6 +20,7 @@ export type Article = {
   articleType:
     "NewsArticle" | "AnalysisNewsArticle" | "OpinionNewsArticle" | "ReportageNewsArticle";
   category: "Markets" | "Companies" | "Technology" | "Economy" | "Policy";
+  categories: ArticleCategory[];
   writtenBy: Author;
   reviewedBy: Author;
   sourceName: string;

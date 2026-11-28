@@ -1,6 +1,6 @@
-import { and, desc, eq, lte } from "drizzle-orm";
+import { and, desc, eq, lte, type SQL } from "drizzle-orm";
 import { db } from "@/src/db/client";
-import { articles } from "@/src/db/schema";
+import { articleCategories, articles, categories } from "@/src/db/schema";
 import { AUTHOR_BY_SLUG } from "@/src/lib/authors";
 import { includeUnpublishedInDevelopment } from "@/src/lib/content-config";
 import type { Article } from "@/src/types/article";
@@ -18,10 +18,17 @@ function parseBody(body: string) {
   return body ? body.split(/\n\n+/).filter(Boolean) : [];
 }
 
-function toArticle(row: typeof articles.$inferSelect): Article | null {
+type ArticleCategoryRow = typeof categories.$inferSelect;
+
+function toArticle(
+  row: typeof articles.$inferSelect,
+  categoryRows: ArticleCategoryRow[],
+): Article | null {
   const writtenBy = AUTHOR_BY_SLUG[row.writtenByAuthorSlug];
   const reviewedBy = AUTHOR_BY_SLUG[row.reviewedByAuthorSlug];
-  if (!writtenBy || !reviewedBy) return null;
+  const articleCategories = categoryRows.filter(Boolean);
+  const primaryCategory = articleCategories[0];
+  if (!writtenBy || !reviewedBy || !primaryCategory) return null;
 
   return {
     id: row.id,
@@ -31,7 +38,12 @@ function toArticle(row: typeof articles.$inferSelect): Article | null {
     body: parseBody(row.body),
     section: row.section,
     articleType: row.articleType as Article["articleType"],
-    category: row.category as Article["category"],
+    category: primaryCategory.name as Article["category"],
+    categories: articleCategories.map((category) => ({
+      slug: category.slug,
+      name: category.name as Article["category"],
+      description: category.description,
+    })),
     writtenBy,
     reviewedBy,
     sourceName: row.sourceName,
@@ -46,6 +58,34 @@ function toArticle(row: typeof articles.$inferSelect): Article | null {
   };
 }
 
+async function fetchArticles(where?: SQL) {
+  if (!db) return [];
+
+  const query = db
+    .select({ article: articles, category: categories })
+    .from(articles)
+    .leftJoin(articleCategories, eq(articleCategories.articleId, articles.id))
+    .leftJoin(categories, eq(categories.slug, articleCategories.categorySlug));
+  const rows = where
+    ? await query.where(where).orderBy(desc(articles.updatedAt))
+    : await query.orderBy(desc(articles.updatedAt));
+  const grouped = new Map<string, { article: typeof articles.$inferSelect; categories: ArticleCategoryRow[] }>();
+  for (const row of rows) {
+    const existing = grouped.get(row.article.id);
+    if (existing) {
+      if (row.category) existing.categories.push(row.category);
+    } else {
+      grouped.set(row.article.id, {
+        article: row.article,
+        categories: row.category ? [row.category] : [],
+      });
+    }
+  }
+  return Array.from(grouped.values())
+    .map(({ article, categories: articleCategoryRows }) => toArticle(article, articleCategoryRows))
+    .filter((article): article is Article => article !== null);
+}
+
 export function isPublicArticle(article: Article, now = new Date()) {
   return article.published && article.publishedAt !== null && article.publishedAt <= now;
 }
@@ -55,15 +95,9 @@ export async function getArticles(options: { includeUnpublished?: boolean } = {}
 
   const includeUnpublished = options.includeUnpublished ?? includeUnpublishedInDevelopment;
   const now = new Date();
-  const rows = includeUnpublished
-    ? await db.select().from(articles).orderBy(desc(articles.updatedAt))
-    : await db
-        .select()
-        .from(articles)
-        .where(and(eq(articles.published, true), lte(articles.publishedAt, now)))
-        .orderBy(desc(articles.publishedAt));
-
-  return rows.map(toArticle).filter((article): article is Article => article !== null);
+  return fetchArticles(
+    includeUnpublished ? undefined : and(eq(articles.published, true), lte(articles.publishedAt, now)),
+  );
 }
 
 export function getPublishedArticles() {
@@ -82,25 +116,12 @@ export async function getArticlesByCategory(
 
   const includeUnpublished = options.includeUnpublished ?? includeUnpublishedInDevelopment;
   const now = new Date();
-  const rows = includeUnpublished
-    ? await db
-        .select()
-        .from(articles)
-        .where(eq(articles.category, category))
-        .orderBy(desc(articles.updatedAt))
-    : await db
-        .select()
-        .from(articles)
-        .where(
-          and(
-            eq(articles.category, category),
-            eq(articles.published, true),
-            lte(articles.publishedAt, now),
-          ),
-        )
-        .orderBy(desc(articles.publishedAt));
-
-  return rows.map(toArticle).filter((article): article is Article => article !== null);
+  const categoryFilter = eq(categories.name, category);
+  return fetchArticles(
+    includeUnpublished
+      ? categoryFilter
+      : and(categoryFilter, eq(articles.published, true), lte(articles.publishedAt, now)),
+  );
 }
 
 export async function getArticlesByAuthor(
@@ -111,31 +132,25 @@ export async function getArticlesByAuthor(
 
   const includeUnpublished = options.includeUnpublished ?? includeUnpublishedInDevelopment;
   const now = new Date();
-  const rows = includeUnpublished
-    ? await db
-        .select()
-        .from(articles)
-        .where(eq(articles.writtenByAuthorSlug, authorSlug))
-        .orderBy(desc(articles.updatedAt))
-    : await db
-        .select()
-        .from(articles)
-        .where(
-          and(
-            eq(articles.writtenByAuthorSlug, authorSlug),
-            eq(articles.published, true),
-            lte(articles.publishedAt, now),
-          ),
-        )
-        .orderBy(desc(articles.publishedAt));
-
-  return rows.map(toArticle).filter((article): article is Article => article !== null);
+  return fetchArticles(
+    includeUnpublished
+      ? eq(articles.writtenByAuthorSlug, authorSlug)
+      : and(
+          eq(articles.writtenByAuthorSlug, authorSlug),
+          eq(articles.published, true),
+          lte(articles.publishedAt, now),
+        ),
+  );
 }
 
 export async function getRelatedArticles(article: Article, limit = 3) {
   const articles = await getArticles({ includeUnpublished: includeUnpublishedInDevelopment });
   return articles
-    .filter((candidate) => candidate.id !== article.id && candidate.category === article.category)
+    .filter(
+      (candidate) =>
+        candidate.id !== article.id &&
+        candidate.categories.some((category) => category.name === article.category),
+    )
     .slice(0, limit);
 }
 
@@ -145,8 +160,19 @@ export async function getArticleBySlug(
 ) {
   if (!db) return undefined;
 
-  const rows = await db.select().from(articles).where(eq(articles.slug, slug)).limit(1);
-  const article = rows[0] ? toArticle(rows[0]) : null;
+  const rows = await db
+    .select({ article: articles, category: categories })
+    .from(articles)
+    .leftJoin(articleCategories, eq(articleCategories.articleId, articles.id))
+    .leftJoin(categories, eq(categories.slug, articleCategories.categorySlug))
+    .where(eq(articles.slug, slug));
+  const row = rows[0];
+  const article = row
+    ? toArticle(
+        row.article,
+        rows.flatMap((item) => (item.category ? [item.category] : [])),
+      )
+    : null;
   if (!article) return undefined;
 
   const includeUnpublished = options.includeUnpublished ?? includeUnpublishedInDevelopment;

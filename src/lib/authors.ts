@@ -1,3 +1,7 @@
+import { eq } from "drizzle-orm";
+import { db } from "@/src/db/client";
+import { authors } from "@/src/db/schema";
+
 export type AuthorRole = "writer" | "reviewer" | "both";
 
 export type EditorialAuthor = {
@@ -6,10 +10,6 @@ export type EditorialAuthor = {
   role: AuthorRole;
   bio: string;
 };
-
-import { eq } from "drizzle-orm";
-import { db } from "@/src/db/client";
-import { authors } from "@/src/db/schema";
 
 // Replace these approved editorial identities with the publication's verified staff details.
 export const EDITORIAL_AUTHORS: readonly EditorialAuthor[] = [
