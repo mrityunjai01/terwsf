@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { site } from "@/src/lib/site";
+import { CATEGORIES, categorySlug } from "@/src/lib/taxonomy";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -28,8 +29,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
                 <span className="brand-mark">M</span>arket Brief
               </Link>
               <nav className="nav" aria-label="Primary navigation">
-                <Link href="/markets">Markets</Link>
-                <Link href="/technology">Technology</Link>
+                {CATEGORIES.map((category) => (
+                  <Link href={`/${categorySlug(category)}`} key={category}>
+                    {category}
+                  </Link>
+                ))}
                 <Link href="/authors">Authors</Link>
                 <Link href="/admin">Admin</Link>
               </nav>
