@@ -1,5 +1,8 @@
 export const site = {
   name: "Market Brief",
   description: "Independent, concise reporting on markets, companies, and technology.",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://wealthscapefinance.fyi",
+  url:
+    process.env.NODE_ENV === "production"
+      ? "https://wealthscapefinance.fyi"
+      : (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3006"),
 };

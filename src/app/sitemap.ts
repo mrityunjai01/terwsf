@@ -1,18 +1,34 @@
 import type { MetadataRoute } from "next";
 import { getPublishedArticles } from "@/src/lib/articles";
+import { EDITORIAL_AUTHORS } from "@/src/lib/authors";
 import { site } from "@/src/lib/site";
+import { CATEGORIES, categorySlug } from "@/src/lib/taxonomy";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const articles = (await getPublishedArticles()).map((article) => ({
+  const publishedArticles = await getPublishedArticles();
+  const articles = publishedArticles.map((article) => ({
     url: `${site.url}/article/${article.slug}`,
     lastModified: article.updatedAt,
     changeFrequency: "daily" as const,
     priority: 0.8,
   }));
+  const categoryUrls = CATEGORIES.map((category) => ({
+    url: `${site.url}/${categorySlug(category)}`,
+    changeFrequency: "hourly" as const,
+    priority: 0.8,
+  }));
+  const authorUrls = EDITORIAL_AUTHORS.filter((author) =>
+    publishedArticles.some((article) => article.writtenBy.slug === author.slug),
+  ).map((author) => ({
+    url: `${site.url}/authors/${author.slug}`,
+    changeFrequency: "weekly" as const,
+    priority: 0.5,
+  }));
+
   return [
     { url: site.url, lastModified: new Date(), changeFrequency: "hourly", priority: 1 },
-    { url: `${site.url}/markets`, changeFrequency: "hourly", priority: 0.8 },
-    { url: `${site.url}/technology`, changeFrequency: "hourly", priority: 0.8 },
+    ...categoryUrls,
+    ...authorUrls,
     ...articles,
   ];
 }

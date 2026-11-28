@@ -103,6 +103,42 @@ export async function getArticlesByCategory(
   return rows.map(toArticle).filter((article): article is Article => article !== null);
 }
 
+export async function getArticlesByAuthor(
+  authorSlug: string,
+  options: { includeUnpublished?: boolean } = {},
+) {
+  if (!db) return [];
+
+  const includeUnpublished = options.includeUnpublished ?? includeUnpublishedInDevelopment;
+  const now = new Date();
+  const rows = includeUnpublished
+    ? await db
+        .select()
+        .from(articles)
+        .where(eq(articles.writtenByAuthorSlug, authorSlug))
+        .orderBy(desc(articles.updatedAt))
+    : await db
+        .select()
+        .from(articles)
+        .where(
+          and(
+            eq(articles.writtenByAuthorSlug, authorSlug),
+            eq(articles.published, true),
+            lte(articles.publishedAt, now),
+          ),
+        )
+        .orderBy(desc(articles.publishedAt));
+
+  return rows.map(toArticle).filter((article): article is Article => article !== null);
+}
+
+export async function getRelatedArticles(article: Article, limit = 3) {
+  const articles = await getArticles({ includeUnpublished: includeUnpublishedInDevelopment });
+  return articles
+    .filter((candidate) => candidate.id !== article.id && candidate.category === article.category)
+    .slice(0, limit);
+}
+
 export async function getArticleBySlug(
   slug: string,
   options: { includeUnpublished?: boolean } = {},

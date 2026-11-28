@@ -1,5 +1,7 @@
 import Link from "next/link";
 import type { Article } from "@/src/types/article";
+import { site } from "@/src/lib/site";
+import { categorySlug } from "@/src/lib/taxonomy";
 
 type Props = {
   category: Article["category"];
@@ -8,13 +10,13 @@ type Props = {
 };
 
 export function CategoryPage({ category, description, articles }: Props) {
-  const slug = category.toLowerCase();
+  const slug = categorySlug(category);
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: "/" },
-      { "@type": "ListItem", position: 2, name: category, item: `/${slug}` },
+      { "@type": "ListItem", position: 1, name: "Home", item: site.url },
+      { "@type": "ListItem", position: 2, name: category, item: `${site.url}/${slug}` },
     ],
   };
 
@@ -32,9 +34,13 @@ export function CategoryPage({ category, description, articles }: Props) {
         {articles.length > 0 ? (
           <section className="story-grid" aria-label={`${category} articles`}>
             {articles.map((article) => (
-              <Link className="story-card" href={`/article/${article.slug}`} key={article.id}>
-                <div className="eyebrow">{article.category}</div>
-                <h2>{article.title}</h2>
+              <article className="story-card" key={article.id}>
+                <div className="eyebrow">
+                  <Link href={`/${categorySlug(article.category)}`}>{article.category}</Link>
+                </div>
+                <h2>
+                  <Link href={`/article/${article.slug}`}>{article.title}</Link>
+                </h2>
                 <p>{article.dek}</p>
                 <div className="meta">
                   Written by {article.writtenBy.name} ·{" "}
@@ -46,7 +52,7 @@ export function CategoryPage({ category, description, articles }: Props) {
                       })
                     : "Unpublished preview"}
                 </div>
-              </Link>
+              </article>
             ))}
           </section>
         ) : (

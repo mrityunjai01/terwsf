@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getVisibleArticles } from "@/src/lib/articles";
+import { categorySlug } from "@/src/lib/taxonomy";
 
 export const revalidate = 300;
 
@@ -43,12 +44,16 @@ export default async function HomePage() {
         </nav>
         {lead && (
           <section className="story-grid">
-            <Link className="story-card" href={`/article/${lead.slug}`}>
-              <div className="eyebrow">{lead.category}</div>
-              <h2>{lead.title}</h2>
+            <article className="story-card">
+              <div className="eyebrow">
+                <Link href={`/${categorySlug(lead.category)}`}>{lead.category}</Link>
+              </div>
+              <h2>
+                <Link href={`/article/${lead.slug}`}>{lead.title}</Link>
+              </h2>
               <p>{lead.dek}</p>
               <div className="meta">
-                {lead.writtenBy.name} ·{" "}
+                <Link href={`/authors/${lead.writtenBy.slug}`}>{lead.writtenBy.name}</Link> ·{" "}
                 {lead.publishedAt
                   ? lead.publishedAt.toLocaleDateString("en-US", {
                       month: "short",
@@ -57,14 +62,19 @@ export default async function HomePage() {
                     })
                   : "Unpublished"}
               </div>
-            </Link>
+            </article>
             {rest.map((article) => (
-              <Link className="story-card" href={`/article/${article.slug}`} key={article.id}>
-                <div className="eyebrow">{article.category}</div>
-                <h2>{article.title}</h2>
+              <article className="story-card" key={article.id}>
+                <div className="eyebrow">
+                  <Link href={`/${categorySlug(article.category)}`}>{article.category}</Link>
+                </div>
+                <h2>
+                  <Link href={`/article/${article.slug}`}>{article.title}</Link>
+                </h2>
                 <p>{article.dek}</p>
                 <div className="meta">
-                  {article.writtenBy.name} ·{" "}
+                  <Link href={`/authors/${article.writtenBy.slug}`}>{article.writtenBy.name}</Link>{" "}
+                  ·{" "}
                   {article.publishedAt
                     ? article.publishedAt.toLocaleDateString("en-US", {
                         month: "short",
@@ -73,7 +83,7 @@ export default async function HomePage() {
                       })
                     : "Unpublished"}
                 </div>
-              </Link>
+              </article>
             ))}
           </section>
         )}

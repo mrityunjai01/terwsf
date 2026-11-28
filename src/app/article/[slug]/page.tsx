@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getArticleBySlug, isPublicArticle } from "@/src/lib/articles";
+import { getRelatedArticles } from "@/src/lib/articles";
 import { includeUnpublishedInDevelopment } from "@/src/lib/content-config";
 import { site } from "@/src/lib/site";
+import { categorySlug } from "@/src/lib/taxonomy";
 
 type Props = { params: Promise<{ slug: string }> };
 
 export const revalidate = 300;
-export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -49,6 +51,8 @@ export default async function ArticlePage({ params }: Props) {
   });
   if (!article || (!includeUnpublishedInDevelopment && !isPublicArticle(article))) notFound();
   const url = `${site.url}/article/${article.slug}`;
+  const relatedArticles = await getRelatedArticles(article);
+  const categoryUrl = `${site.url}/${categorySlug(article.category)}`;
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": article.articleType,
@@ -74,16 +78,34 @@ export default async function ArticlePage({ params }: Props) {
     ],
     publisher: { "@type": "Organization", name: site.name, url: site.url },
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
+    breadcrumb: {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: site.url },
+        { "@type": "ListItem", position: 2, name: article.category, item: categoryUrl },
+        { "@type": "ListItem", position: 3, name: article.title, item: url },
+      ],
+    },
   };
   return (
     <main className="page">
       <article className="article">
+        <nav className="meta breadcrumbs" aria-label="Breadcrumb">
+          <Link href="/">Home</Link> <span aria-hidden="true">/</span>{" "}
+          <Link href={`/${categorySlug(article.category)}`}>{article.category}</Link>{" "}
+          <span aria-hidden="true">/</span> <span>{article.title}</span>
+        </nav>
         <header className="article-header">
-          <div className="eyebrow">{article.category}</div>
+          <div className="eyebrow">
+            <Link href={`/${categorySlug(article.category)}`}>{article.category}</Link>
+          </div>
           <h1>{article.title}</h1>
           <p className="dek">{article.dek}</p>
           <div className="meta">
-            Written by {article.writtenBy.name} · Reviewed by {article.reviewedBy.name} ·{" "}
+            Written by{" "}
+            <Link href={`/authors/${article.writtenBy.slug}`}>{article.writtenBy.name}</Link> ·
+            Reviewed by{" "}
+            <Link href={`/authors/${article.reviewedBy.slug}`}>{article.reviewedBy.name}</Link> ·{" "}
             {article.publishedAt
               ? `Published ${article.publishedAt.toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}`
               : "Unpublished preview"}{" "}
@@ -111,6 +133,18 @@ export default async function ArticlePage({ params }: Props) {
             {article.sourceName}
           </a>
         </p>
+        {relatedArticles.length > 0 && (
+          <section aria-labelledby="related-heading">
+            <h2 id="related-heading">Related coverage</h2>
+            <ul>
+              {relatedArticles.map((related) => (
+                <li key={related.id}>
+                  <Link href={`/article/${related.slug}`}>{related.title}</Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
