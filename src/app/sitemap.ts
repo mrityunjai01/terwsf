@@ -27,6 +27,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     { url: site.url, lastModified: new Date(), changeFrequency: "hourly", priority: 1 },
+    { url: `${site.url}/authors`, changeFrequency: "weekly", priority: 0.6 },
     ...categoryUrls,
     ...authorUrls,
     ...articles,
