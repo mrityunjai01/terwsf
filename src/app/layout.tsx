@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getLatestArticles } from "@/src/lib/articles";
 import { site } from "@/src/lib/site";
 import { CATEGORIES, categorySlug } from "@/src/lib/taxonomy";
 import "./globals.css";
@@ -18,7 +19,11 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: site.name, description: site.description },
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export const revalidate = 300;
+
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const latestArticles = await getLatestArticles();
+
   return (
     <html lang="en">
       <body>
@@ -40,6 +45,29 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             </div>
           </header>
           {children}
+          {latestArticles.length > 0 && (
+            <section className="latest-news" aria-labelledby="latest-news-heading">
+              <div className="container">
+                <div className="section-heading">
+                  <div>
+                    <div className="eyebrow">Fresh coverage</div>
+                    <h2 id="latest-news-heading">Latest news</h2>
+                  </div>
+                  <Link href="/">View all latest coverage</Link>
+                </div>
+                <ul className="latest-news-list">
+                  {latestArticles.map((article) => (
+                    <li key={article.id}>
+                      <Link href={`/article/${article.slug}`}>
+                        <span className="eyebrow">{article.category}</span>
+                        <span>{article.title}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </section>
+          )}
           <footer className="footer">
             <div className="container">
               Independent reporting on markets, companies, and technology.

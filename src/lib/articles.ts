@@ -75,7 +75,10 @@ async function fetchArticles(where?: SQL) {
   const rows = where
     ? await query.where(where).orderBy(desc(articles.updatedAt))
     : await query.orderBy(desc(articles.updatedAt));
-  const grouped = new Map<string, { article: typeof articles.$inferSelect; categories: ArticleCategoryRow[] }>();
+  const grouped = new Map<
+    string,
+    { article: typeof articles.$inferSelect; categories: ArticleCategoryRow[] }
+  >();
   for (const row of rows) {
     const existing = grouped.get(row.article.id);
     if (existing) {
@@ -102,7 +105,9 @@ export async function getArticles(options: { includeUnpublished?: boolean } = {}
   const includeUnpublished = options.includeUnpublished ?? includeUnpublishedInDevelopment;
   const now = new Date();
   return fetchArticles(
-    includeUnpublished ? undefined : and(eq(articles.published, true), lte(articles.publishedAt, now)),
+    includeUnpublished
+      ? undefined
+      : and(eq(articles.published, true), lte(articles.publishedAt, now)),
   );
 }
 
@@ -112,6 +117,17 @@ export function getPublishedArticles() {
 
 export function getVisibleArticles() {
   return getArticles({ includeUnpublished: includeUnpublishedInDevelopment });
+}
+
+export async function getLatestArticles(limit = 5) {
+  const articles = await getVisibleArticles();
+  return articles
+    .sort((left, right) => {
+      const leftTime = left.publishedAt?.getTime() ?? 0;
+      const rightTime = right.publishedAt?.getTime() ?? 0;
+      return rightTime - leftTime;
+    })
+    .slice(0, limit);
 }
 
 export async function getArticlesByCategory(
