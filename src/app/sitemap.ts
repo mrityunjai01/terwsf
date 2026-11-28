@@ -11,6 +11,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
   return [
     { url: site.url, lastModified: new Date(), changeFrequency: "hourly", priority: 1 },
+    { url: `${site.url}/markets`, changeFrequency: "hourly", priority: 0.8 },
+    { url: `${site.url}/technology`, changeFrequency: "hourly", priority: 0.8 },
     ...articles,
   ];
 }

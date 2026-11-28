@@ -18,13 +18,29 @@ export default async function HomePage() {
             </p>
           </div>
           <div>
-            <p className="meta">No stories published yet</p>
-            <p>
-              Published coverage will appear here when the PostgreSQL content repository is
-              connected.
-            </p>
+            {articles.length === 0 ? (
+              <>
+                <p className="meta">No stories published yet</p>
+                <p>Published coverage will appear here when reviewed stories are published.</p>
+              </>
+            ) : (
+              <>
+                <p className="meta">Latest reviewed coverage</p>
+                <p>Browse the latest published reporting by story or category.</p>
+              </>
+            )}
           </div>
         </section>
+        <nav className="category-nav" aria-label="Browse coverage">
+          <Link className="category-link" href="/markets">
+            <span className="eyebrow">Markets</span>
+            <span>Prices, rates, and market-moving developments</span>
+          </Link>
+          <Link className="category-link" href="/technology">
+            <span className="eyebrow">Technology</span>
+            <span>Companies, platforms, and industry change</span>
+          </Link>
+        </nav>
         {lead && (
           <section className="story-grid">
             <Link className="story-card" href={`/article/${lead.slug}`}>

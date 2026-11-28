@@ -24,7 +24,7 @@ Terraform does not automatically read Next.js dotenv files. Use the included wra
 ./terra/terraform-env.sh plan -input=false
 ```
 
-The wrapper reads `DATABASE_URL`, `NEXT_PUBLIC_SITE_URL`, and `VERCEL_API_TOKEN` from `.env.local`. It exports `TF_VAR_database_url` and `TF_VAR_site_url`; the Vercel provider consumes `VERCEL_API_TOKEN` directly. Keep `DIRECT_URL` out of the Vercel Terraform resources because it is reserved for Drizzle migrations.
+The wrapper reads `DATABASE_URL`, `VERCEL_SITE_URL`, and `VERCEL_API_TOKEN` from the selected env file. It exports `TF_VAR_database_url` and `TF_VAR_site_url`; the Vercel provider consumes `VERCEL_API_TOKEN` directly. Keep `NEXT_PUBLIC_SITE_URL=http://localhost:3006` for local development, set `VERCEL_SITE_URL=https://wealthscapefinance.fyi` in `.env.prod`, and keep `DIRECT_URL` out of the Vercel Terraform resources because it is reserved for Drizzle migrations.
 
 Use `.env.example` only for a dry configuration check; it contains placeholders and cannot provision a real Vercel project. The wrapper accepts another dotenv file with `ENV_FILE=/path/to/file` when needed.
 

@@ -74,6 +74,35 @@ export function getVisibleArticles() {
   return getArticles({ includeUnpublished: includeUnpublishedInDevelopment });
 }
 
+export async function getArticlesByCategory(
+  category: Article["category"],
+  options: { includeUnpublished?: boolean } = {},
+) {
+  if (!db) return [];
+
+  const includeUnpublished = options.includeUnpublished ?? includeUnpublishedInDevelopment;
+  const now = new Date();
+  const rows = includeUnpublished
+    ? await db
+        .select()
+        .from(articles)
+        .where(eq(articles.category, category))
+        .orderBy(desc(articles.updatedAt))
+    : await db
+        .select()
+        .from(articles)
+        .where(
+          and(
+            eq(articles.category, category),
+            eq(articles.published, true),
+            lte(articles.publishedAt, now),
+          ),
+        )
+        .orderBy(desc(articles.publishedAt));
+
+  return rows.map(toArticle).filter((article): article is Article => article !== null);
+}
+
 export async function getArticleBySlug(
   slug: string,
   options: { includeUnpublished?: boolean } = {},

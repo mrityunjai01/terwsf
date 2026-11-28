@@ -19,7 +19,7 @@ set +a
 set -u
 
 : "${DATABASE_URL:?DATABASE_URL must be set in $env_file}"
-: "${NEXT_PUBLIC_SITE_URL:?NEXT_PUBLIC_SITE_URL must be set in $env_file}"
+: "${VERCEL_SITE_URL:?VERCEL_SITE_URL must be set in $env_file for production Terraform runs}"
 : "${VERCEL_API_TOKEN:?VERCEL_API_TOKEN must be set in $env_file}"
 
 export TF_VAR_database_url="$(DATABASE_URL="$DATABASE_URL" node -e '
@@ -53,6 +53,6 @@ for (let i = 0; i < password.length; i += 1) {
 }
 process.stdout.write(`${raw.slice(0, userInfoStart)}${username}:${encodedPassword}@${raw.slice(at + 1)}`);
 ')"
-export TF_VAR_site_url="$NEXT_PUBLIC_SITE_URL"
+export TF_VAR_site_url="$VERCEL_SITE_URL"
 
 exec terraform -chdir="$repo_root/terra" "$@"
