@@ -19,15 +19,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!author) return { title: "Author not found", robots: { index: false, follow: false } };
 
   const articles = (await getPublishedArticles()).filter(
-    (article) =>
-      article.writtenBy.slug === author.slug || article.reviewedBy.slug === author.slug,
+    (article) => article.writtenBy.slug === author.slug || article.reviewedBy.slug === author.slug,
   );
   const url = `${site.url}/authors/${author.slug}`;
   return {
     title: author.name,
     description: author.bio,
     alternates: { canonical: url },
-    robots: { index: articles.length > 0, follow: true },
+    robots: { index: articles.length > 0, follow: true, "max-image-preview": "large" },
   };
 }
 
@@ -37,8 +36,7 @@ export default async function AuthorPage({ params }: Props) {
   if (!author) notFound();
 
   const articles = (await getPublishedArticles()).filter(
-    (article) =>
-      article.writtenBy.slug === author.slug || article.reviewedBy.slug === author.slug,
+    (article) => article.writtenBy.slug === author.slug || article.reviewedBy.slug === author.slug,
   );
   const writtenCount = articles.filter((article) => article.writtenBy.slug === author.slug).length;
   const authorJsonLd = {
@@ -53,8 +51,9 @@ export default async function AuthorPage({ params }: Props) {
     <main className="page">
       <div className="container">
         <nav className="meta breadcrumbs" aria-label="Breadcrumb">
-          <Link href="/">Home</Link> <span aria-hidden="true">/</span> <Link href="/authors">Authors</Link>{" "}
-          <span aria-hidden="true">/</span> <span>{author.name}</span>
+          <Link href="/">Home</Link> <span aria-hidden="true">/</span>{" "}
+          <Link href="/authors">Authors</Link> <span aria-hidden="true">/</span>{" "}
+          <span>{author.name}</span>
         </nav>
         <section className="author-profile">
           <div className="eyebrow">Editorial contributor</div>
@@ -65,7 +64,10 @@ export default async function AuthorPage({ params }: Props) {
             {articles.length === 1 ? "article" : "articles"} contributed
           </p>
         </section>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(authorJsonLd) }} />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(authorJsonLd) }}
+        />
 
         <section className="author-work" aria-labelledby="author-work-heading">
           <div className="section-heading">

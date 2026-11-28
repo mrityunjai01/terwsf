@@ -20,7 +20,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
   const authorUrls = EDITORIAL_AUTHORS.filter((author) =>
-    publishedArticles.some((article) => article.writtenBy.slug === author.slug),
+    publishedArticles.some(
+      (article) =>
+        article.writtenBy.slug === author.slug || article.reviewedBy.slug === author.slug,
+    ),
   ).map((author) => ({
     url: `${site.url}/authors/${author.slug}`,
     changeFrequency: "weekly" as const,
