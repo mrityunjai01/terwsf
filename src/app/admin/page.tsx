@@ -16,15 +16,14 @@ export default function AdminPage() {
           </Link>
         </div>
         <p className="dek">
-          The editorial queue will appear here once authentication and the
-          PostgreSQL-backed article repository are connected.
+          The editorial queue will appear here once authentication and the PostgreSQL-backed article
+          repository are connected.
         </p>
         <section className="admin-empty" aria-live="polite">
           <h2>No articles loaded</h2>
           <p>
-            This dashboard is intentionally empty. Connect the admin data
-            access layer to Drizzle before displaying drafts or published
-            stories.
+            This dashboard is intentionally empty. Connect the admin data access layer to Drizzle
+            before displaying drafts or published stories.
           </p>
         </section>
       </div>

@@ -11,7 +11,8 @@ export type Article = {
   dek: string;
   body: string[];
   section: string;
-  articleType: "NewsArticle" | "AnalysisNewsArticle" | "OpinionNewsArticle" | "ReportageNewsArticle";
+  articleType:
+    "NewsArticle" | "AnalysisNewsArticle" | "OpinionNewsArticle" | "ReportageNewsArticle";
   category: "Markets" | "Companies" | "Technology" | "Economy" | "Policy";
   writtenBy: Author;
   reviewedBy: Author;
@@ -20,7 +21,7 @@ export type Article = {
   heroImageUrl: string;
   heroImageAlt: string;
   published: boolean;
-  publishedAt: Date;
+  publishedAt: Date | null;
   updatedAt: Date;
   seoTitle?: string;
   seoDescription?: string;

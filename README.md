@@ -23,7 +23,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open <http://localhost:3000>. The public site and admin dashboard intentionally contain no demo content. Connect the repository in `src/lib/articles.ts` to PostgreSQL through Drizzle before adding real articles. `src/db/schema.ts` and `src/db/client.ts` are ready for that integration.
+Open <http://localhost:3006>. The public site is <https://wealthscapefinance.fyi>. The public site and admin dashboard intentionally contain no demo content. `src/lib/articles.ts` reads real article records from Supabase through Drizzle; with an empty database, the UI remains empty.
 
 ## Code quality and push checks
 
@@ -49,6 +49,7 @@ After that, a push runs the full verification command before Git sends commits t
 - `DATABASE_URL`: Supabase transaction-pooler PostgreSQL connection string for Vercel runtime traffic. Keep it server-only; do not prefix it with `NEXT_PUBLIC_` and do not read it in Client Components.
 - `DIRECT_URL`: Supabase direct PostgreSQL connection string for Drizzle migrations and administrative scripts. Keep it server-only.
 - `NEXT_PUBLIC_SITE_URL`: canonical site origin, such as `https://news.example.com`. This is public and used for canonical URLs, structured data, sitemaps, and robots metadata.
+- `CONTENT_MODE`: use `published` by default. Set `dev_unpublished` only in local development to preview unpublished Supabase articles through Drizzle. Production forcibly falls back to published-only content.
 
 The database module imports `server-only` and reads `DATABASE_URL` on the server using `postgres` + Drizzle. It is configured for serverless use with one connection per warm Vercel instance, prepared statements disabled for transaction pooling, and SSL required. Use separate database branches or databases for local, preview, and production environments.
 

@@ -1,13 +1,9 @@
+import { FlatCompat } from "@eslint/eslintrc";
 import { defineConfig, globalIgnores } from "eslint/config";
-import nextVitals from "eslint-config-next/core-web-vitals";
+
+const compat = new FlatCompat({ baseDirectory: import.meta.dirname });
 
 export default defineConfig([
-  ...nextVitals,
-  globalIgnores([
-    ".next/**",
-    "out/**",
-    "build/**",
-    "next-env.d.ts",
-    "drizzle/**",
-  ]),
+  ...compat.extends("next/core-web-vitals"),
+  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", "drizzle/**"]),
 ]);

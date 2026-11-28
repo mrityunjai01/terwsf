@@ -8,6 +8,7 @@ Use **Next.js + PostgreSQL + Drizzle ORM + a custom admin dashboard**, deployed 
 - **PostgreSQL:** Supabase PostgreSQL, accessed through the Supabase transaction pooler at runtime and a direct connection for Drizzle migrations.
 - **Drizzle:** typed schema, queries, and versioned migrations.
 - **Admin dashboard:** custom authenticated area for editorial workflows, ingestion, moderation, and publishing.
+- **Development preview:** optional `CONTENT_MODE=dev_unpublished` reads unpublished Supabase rows locally; production is hard-locked to published content.
 - **Terraform:** the infrastructure-as-code layer for Vercel project configuration, domains, environment variables, and deployment settings.
 
 ## Does Vercel support Terraform?
