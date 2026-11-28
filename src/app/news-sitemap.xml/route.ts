@@ -27,7 +27,7 @@ export async function GET() {
     .map((article) => {
       const publishedAt = article.publishedAt;
       if (!publishedAt) return "";
-      return `<url><loc>${escapeXml(`${site.url}/article/${article.slug}`)}</loc><news:news><news:publication><news:name>${escapeXml(site.name)}</news:name><news:language>en</news:language></news:publication><news:publication_date>${publishedAt.toISOString()}</news:publication_date><news:title>${escapeXml(article.title)}</news:title></news:news></url>`;
+      return `<url><loc>${escapeXml(`${site.url}/article/${article.slug}`)}</loc><lastmod>${article.updatedAt.toISOString()}</lastmod><news:news><news:publication><news:name>${escapeXml(site.name)}</news:name><news:language>en</news:language></news:publication><news:publication_date>${publishedAt.toISOString()}</news:publication_date><news:title>${escapeXml(article.title)}</news:title></news:news></url>`;
     })
     .join("");
   const xml = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">${urls}</urlset>`;
