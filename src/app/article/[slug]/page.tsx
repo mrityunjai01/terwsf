@@ -1,17 +1,14 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { getArticleBySlug, getPublishedArticles, isPublicArticle } from "@/src/lib/articles";
+import { getArticleBySlug, isPublicArticle } from "@/src/lib/articles";
 import { includeUnpublishedInDevelopment } from "@/src/lib/content-config";
 import { site } from "@/src/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
 
 export const revalidate = 300;
-
-export async function generateStaticParams() {
-  return (await getPublishedArticles()).map((article) => ({ slug: article.slug }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;

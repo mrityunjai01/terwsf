@@ -2,15 +2,20 @@ resource "vercel_project" "finance_news" {
   name      = var.project_name
   framework = "nextjs"
 
-  production_branch = var.production_branch
+  git_repository = var.github_repository == null ? null : {
+    type              = "github"
+    repo              = var.github_repository
+    production_branch = var.production_branch
+  }
 
-  dynamic "git_repository" {
-    for_each = var.github_repository == null ? [] : [var.github_repository]
-
-    content {
-      type = "github"
-      repo = git_repository.value
-    }
+  lifecycle {
+    ignore_changes = [
+      build_machine_type,
+      git_provider_options,
+      resource_config,
+      serverless_function_region,
+      skew_protection,
+    ]
   }
 }
 
@@ -36,4 +41,16 @@ resource "vercel_project_domain" "production" {
   count      = var.production_domain == null ? 0 : 1
   project_id = vercel_project.finance_news.id
   domain     = var.production_domain
+}
+
+resource "vercel_deployment" "production" {
+  project_id        = vercel_project.finance_news.id
+  ref               = var.production_branch
+  production        = true
+  delete_on_destroy = false
+
+  depends_on = [
+    vercel_project_environment_variable.database_url,
+    vercel_project_environment_variable.site_url,
+  ]
 }

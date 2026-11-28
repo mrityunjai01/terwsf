@@ -7,13 +7,13 @@ variable "vercel_team_id" {
 variable "project_name" {
   description = "Vercel project name."
   type        = string
-  default     = "finance-news"
+  default     = "terwsf-hgov"
 }
 
 variable "github_repository" {
   description = "Optional GitHub repository in owner/name form."
   type        = string
-  default     = null
+  default     = "mrityunjai01/terwsf"
 }
 
 variable "production_branch" {

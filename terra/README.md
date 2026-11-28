@@ -16,6 +16,18 @@ Do not commit `terraform.tfvars`, `.tfstate`, `.tfstate.*`, or real credentials.
 
 `DATABASE_URL` is the Supabase transaction-pooler URL used by Vercel runtime functions. `DIRECT_URL` is intentionally not provisioned into Vercel by this module: it is a privileged migration connection and should be supplied only to the Drizzle migration job.
 
+## Use `.env.local` without putting secrets in Terraform files
+
+Terraform does not automatically read Next.js dotenv files. Use the included wrapper to load `.env.local` at runtime and map application variables to Terraform's `TF_VAR_` convention:
+
+```bash
+./terra/terraform-env.sh plan -input=false
+```
+
+The wrapper reads `DATABASE_URL`, `NEXT_PUBLIC_SITE_URL`, and `VERCEL_API_TOKEN` from `.env.local`. It exports `TF_VAR_database_url` and `TF_VAR_site_url`; the Vercel provider consumes `VERCEL_API_TOKEN` directly. Keep `DIRECT_URL` out of the Vercel Terraform resources because it is reserved for Drizzle migrations.
+
+Use `.env.example` only for a dry configuration check; it contains placeholders and cannot provision a real Vercel project. The wrapper accepts another dotenv file with `ENV_FILE=/path/to/file` when needed.
+
 ## First setup
 
 ```bash
@@ -27,6 +39,13 @@ terraform init
 terraform fmt -check
 terraform plan -var-file=terraform.tfvars
 terraform apply -var-file=terraform.tfvars
+```
+
+The complete plan flow is:
+
+```bash
+./terra/terraform-env.sh init
+./terra/terraform-env.sh plan -input=false
 ```
 
 The GitHub connection requires the Vercel GitHub integration to be installed. DNS records for a custom domain are managed by the DNS provider unless that provider is also added to Terraform.
