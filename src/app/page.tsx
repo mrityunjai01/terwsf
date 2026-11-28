@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getVisibleArticles } from "@/src/lib/articles";
-import { categorySlug } from "@/src/lib/taxonomy";
+import { CATEGORIES, CATEGORY_DESCRIPTIONS, categorySlug } from "@/src/lib/taxonomy";
 
 export const revalidate = 300;
 
@@ -33,14 +33,12 @@ export default async function HomePage() {
           </div>
         </section>
         <nav className="category-nav" aria-label="Browse coverage">
-          <Link className="category-link" href="/markets">
-            <span className="eyebrow">Markets</span>
-            <span>Prices, rates, and market-moving developments</span>
-          </Link>
-          <Link className="category-link" href="/technology">
-            <span className="eyebrow">Technology</span>
-            <span>Companies, platforms, and industry change</span>
-          </Link>
+          {CATEGORIES.map((category) => (
+            <Link className="category-link" href={`/${categorySlug(category)}`} key={category}>
+              <span className="eyebrow">{category}</span>
+              <span>{CATEGORY_DESCRIPTIONS[category]}</span>
+            </Link>
+          ))}
         </nav>
         {lead && (
           <section className="story-grid">
