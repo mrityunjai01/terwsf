@@ -1,5 +1,5 @@
 export const site = {
-  name: "Market Brief",
+  name: "WealthScape Finance",
   description: "Independent, concise reporting on markets, companies, and technology.",
   url:
     process.env.NODE_ENV === "production"

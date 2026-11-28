@@ -9,7 +9,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const authors = await getAuthors();
   return {
     title: "Authors",
-    description: "The writers and reviewers behind Market Brief coverage.",
+    description: "The writers and reviewers behind WealthScape Finance coverage.",
     alternates: { canonical: `${site.url}/authors` },
     robots: { index: authors.length > 0, follow: true, "max-image-preview": "large" },
   };

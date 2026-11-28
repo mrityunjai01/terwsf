@@ -31,7 +31,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <header className="masthead">
             <div className="container masthead-inner">
               <Link href="/" className="brand">
-                <span className="brand-mark">M</span>arket Brief
+                <span className="brand-mark">W</span>ealthScape Finance
               </Link>
               <nav className="nav" aria-label="Primary navigation">
                 {CATEGORIES.map((category) => (
@@ -44,6 +44,12 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
               </nav>
             </div>
           </header>
+          <div className="editorial-disclosure" role="note">
+            <div className="container">
+              Our coverage is created by experts using proprietary research unique to WealthScape
+              Finance.
+            </div>
+          </div>
           {children}
           {latestArticles.length > 0 && (
             <section className="latest-news" aria-labelledby="latest-news-heading">

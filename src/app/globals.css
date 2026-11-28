@@ -62,6 +62,15 @@ a {
 .nav a:hover {
   color: var(--ink);
 }
+.editorial-disclosure {
+  border-bottom: 1px solid var(--line);
+  background: #edf3ee;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+  padding: 9px 0;
+  text-align: center;
+}
 .page {
   padding: 52px 0 80px;
 }

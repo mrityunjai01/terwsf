@@ -1,4 +1,4 @@
-# Market Brief
+# WealthScape Finance
 
 A practical starter for a finance news website built with Next.js App Router, TypeScript, PostgreSQL, Drizzle ORM, and a custom admin area.
 
