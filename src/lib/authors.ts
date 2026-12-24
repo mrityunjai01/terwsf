@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { db } from "@/src/db/client";
 import { authors } from "@/src/db/schema";
 
@@ -10,6 +10,8 @@ export type EditorialAuthor = {
   role: AuthorRole;
   bio: string;
 };
+
+export type ArticleAuthor = Pick<EditorialAuthor, "slug" | "name" | "bio">;
 
 // Replace these approved editorial identities with the publication's verified staff details.
 export const EDITORIAL_AUTHORS: readonly EditorialAuthor[] = [
@@ -83,6 +85,15 @@ export const AUTHOR_BY_SLUG = Object.fromEntries(
 export async function getAuthors() {
   if (!db) return EDITORIAL_AUTHORS;
   return db.select().from(authors).orderBy(authors.name);
+}
+
+export async function getAuthorsBySlugs(slugs: readonly string[]) {
+  if (slugs.length === 0) return new Map<string, ArticleAuthor>();
+  const rows = db
+    ? await db.select().from(authors).where(inArray(authors.slug, slugs))
+    : EDITORIAL_AUTHORS.filter((author) => slugs.includes(author.slug));
+
+  return new Map(rows.map(({ slug, name, bio }) => [slug, { slug, name, bio }] as const));
 }
 
 export async function getAuthorBySlug(slug: string) {

@@ -43,7 +43,9 @@ export function CategoryPage({ category, description, articles }: Props) {
                 </h2>
                 <p>{article.dek}</p>
                 <div className="meta">
-                  Written by {article.writtenBy.name} ·{" "}
+                  Written by{" "}
+                  <Link href={`/authors/${article.writtenBy.slug}`}>{article.writtenBy.name}</Link>{" "}
+                  ·{" "}
                   {article.publishedAt
                     ? article.publishedAt.toLocaleDateString("en-US", {
                         month: "short",

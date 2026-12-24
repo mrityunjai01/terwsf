@@ -66,6 +66,7 @@ export default async function ArticlePage({ params }: Props) {
     "@graph": [
       {
         "@type": article.articleType,
+        "@id": `${url}#article`,
         headline: article.title,
         description: article.dek,
         articleSection: article.category,
@@ -86,7 +87,16 @@ export default async function ArticlePage({ params }: Props) {
             url: `${site.url}/authors/${article.reviewedBy.slug}`,
           },
         ],
-        publisher: { "@type": "Organization", name: site.name, url: site.url },
+        publisher: {
+          "@type": "Organization",
+          "@id": `${site.url}#organization`,
+          name: site.name,
+          url: site.url,
+          logo: {
+            "@type": "ImageObject",
+            url: `${site.url}/assets/publisher-logo.svg`,
+          },
+        },
         mainEntityOfPage: { "@type": "WebPage", "@id": url },
         breadcrumb: { "@id": `${url}#breadcrumb` },
       },

@@ -4,11 +4,10 @@ import { revalidatePath } from "next/cache";
 import { eq } from "drizzle-orm";
 import { db } from "@/src/db/client";
 import { articles } from "@/src/db/schema";
+import { requireAdminRole } from "@/src/lib/admin-auth";
 
 export async function publishArticle(formData: FormData) {
-  if (process.env.NODE_ENV === "production") {
-    throw new Error("The development admin area is not available in production.");
-  }
+  await requireAdminRole(["admin", "editor"]);
 
   const articleId = formData.get("articleId");
   if (typeof articleId !== "string" || !articleId) {

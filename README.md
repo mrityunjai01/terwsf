@@ -50,6 +50,7 @@ After that, a push runs the full verification command before Git sends commits t
 - `DIRECT_URL`: Supabase direct PostgreSQL connection string for Drizzle migrations and administrative scripts. Keep it server-only.
 - `NEXT_PUBLIC_SITE_URL`: canonical site origin, such as `https://news.example.com`. This is public and used for canonical URLs, structured data, sitemaps, and robots metadata.
 - `CONTENT_MODE`: use `published` by default. Set `dev_unpublished` only in local development to preview unpublished Supabase articles through Drizzle. Production forcibly falls back to published-only content.
+- `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`, `ADMIN_SESSION_SECRET`, and `ADMIN_ROLE`: server-only credentials for the authenticated `/admin` area. Generate the password hash with `npm run admin:hash -- 'your-password'`. Admin pages and publishing actions enforce the configured role on the server.
 
 The database module imports `server-only` and reads `DATABASE_URL` on the server using `postgres` + Drizzle. It is configured for serverless use with one connection per warm Vercel instance, prepared statements disabled for transaction pooling, and SSL required. Use separate database branches or databases for local, preview, and production environments.
 

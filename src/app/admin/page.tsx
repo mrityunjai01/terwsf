@@ -1,13 +1,14 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { publishArticle } from "@/src/app/admin/actions";
+import { logoutAdmin } from "@/src/app/admin/login/actions";
+import { requireAdminRole } from "@/src/lib/admin-auth";
 import { getAllArticles } from "@/src/lib/articles";
 
 export const metadata = { title: "Admin", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 export default async function AdminPage() {
-  if (process.env.NODE_ENV === "production") notFound();
+  const session = await requireAdminRole(["admin", "editor"]);
 
   const articles = await getAllArticles();
 
@@ -22,6 +23,14 @@ export default async function AdminPage() {
           <Link href="/" className="meta">
             ← View site
           </Link>
+        </div>
+        <div className="admin-session-bar">
+          <span className="meta">
+            Signed in as {session.email} ({session.role})
+          </span>
+          <form action={logoutAdmin}>
+            <button type="submit">Sign out</button>
+          </form>
         </div>
         <p className="dek">
           Drafts and published stories ordered by their latest editorial change.

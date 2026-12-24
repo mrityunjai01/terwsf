@@ -1,5 +1,5 @@
 import { getPublishedArticles } from "@/src/lib/articles";
-import { EDITORIAL_AUTHORS } from "@/src/lib/authors";
+import { getAuthors } from "@/src/lib/authors";
 import { site } from "@/src/lib/site";
 import { CATEGORIES, categorySlug } from "@/src/lib/taxonomy";
 
@@ -24,6 +24,7 @@ function latestUpdate(articles: Awaited<ReturnType<typeof getPublishedArticles>>
 
 export async function GET() {
   const publishedArticles = await getPublishedArticles();
+  const authors = await getAuthors();
   const allLastModified = latestUpdate(publishedArticles) ?? new Date();
   const entries = [
     { url: site.url, lastModified: allLastModified, changeFrequency: "hourly", priority: "1.0" },
@@ -32,6 +33,12 @@ export async function GET() {
       lastModified: allLastModified,
       changeFrequency: "weekly",
       priority: "0.6",
+    },
+    {
+      url: `${site.url}/market-pulse`,
+      lastModified: allLastModified,
+      changeFrequency: "hourly",
+      priority: "0.7",
     },
     ...CATEGORIES.filter((category) =>
       publishedArticles.some((article) =>
@@ -48,23 +55,25 @@ export async function GET() {
       changeFrequency: "hourly",
       priority: "0.8",
     })),
-    ...EDITORIAL_AUTHORS.filter((author) =>
-      publishedArticles.some(
-        (article) =>
-          article.writtenBy.slug === author.slug || article.reviewedBy.slug === author.slug,
-      ),
-    ).map((author) => ({
-      url: `${site.url}/authors/${author.slug}`,
-      lastModified:
-        latestUpdate(
-          publishedArticles.filter(
-            (article) =>
-              article.writtenBy.slug === author.slug || article.reviewedBy.slug === author.slug,
-          ),
-        ) ?? allLastModified,
-      changeFrequency: "weekly",
-      priority: "0.5",
-    })),
+    ...authors
+      .filter((author) =>
+        publishedArticles.some(
+          (article) =>
+            article.writtenBy.slug === author.slug || article.reviewedBy.slug === author.slug,
+        ),
+      )
+      .map((author) => ({
+        url: `${site.url}/authors/${author.slug}`,
+        lastModified:
+          latestUpdate(
+            publishedArticles.filter(
+              (article) =>
+                article.writtenBy.slug === author.slug || article.reviewedBy.slug === author.slug,
+            ),
+          ) ?? allLastModified,
+        changeFrequency: "weekly",
+        priority: "0.5",
+      })),
     ...publishedArticles.map((article) => ({
       url: `${site.url}/article/${article.slug}`,
       lastModified: article.updatedAt,

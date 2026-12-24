@@ -1,8 +1,9 @@
 import { and, desc, eq, lte, type SQL } from "drizzle-orm";
 import { db } from "@/src/db/client";
 import { articleCategories, articles, categories } from "@/src/db/schema";
-import { AUTHOR_BY_SLUG } from "@/src/lib/authors";
+import { getAuthorsBySlugs, type ArticleAuthor } from "@/src/lib/authors";
 import { includeUnpublishedInDevelopment } from "@/src/lib/content-config";
+import { CATEGORIES } from "@/src/lib/taxonomy";
 import type { Article } from "@/src/types/article";
 
 function parseBody(body: string) {
@@ -20,15 +21,43 @@ function parseBody(body: string) {
 
 type ArticleCategoryRow = typeof categories.$inferSelect;
 
+const ARTICLE_TYPES: readonly Article["articleType"][] = [
+  "NewsArticle",
+  "AnalysisNewsArticle",
+  "OpinionNewsArticle",
+  "ReportageNewsArticle",
+];
+
+function isArticleType(value: string): value is Article["articleType"] {
+  return ARTICLE_TYPES.includes(value as Article["articleType"]);
+}
+
+function isArticleCategory(value: string): value is Article["category"] {
+  return CATEGORIES.includes(value as Article["category"]);
+}
+
 function toArticle(
   row: typeof articles.$inferSelect,
   categoryRows: ArticleCategoryRow[],
+  authorRows: ReadonlyMap<string, ArticleAuthor>,
 ): Article | null {
-  const writtenBy = AUTHOR_BY_SLUG[row.writtenByAuthorSlug];
-  const reviewedBy = AUTHOR_BY_SLUG[row.reviewedByAuthorSlug];
-  const articleCategories = categoryRows.filter(Boolean);
+  const writtenBy = authorRows.get(row.writtenByAuthorSlug);
+  const reviewedBy = authorRows.get(row.reviewedByAuthorSlug);
+  const articleCategories = categoryRows.filter(
+    (category): category is ArticleCategoryRow & { name: Article["category"] } =>
+      Boolean(category) && isArticleCategory(category.name),
+  );
   const primaryCategory = articleCategories[0];
-  if (!writtenBy || !reviewedBy || !primaryCategory) return null;
+  if (
+    !writtenBy ||
+    !reviewedBy ||
+    !primaryCategory ||
+    !isArticleType(row.articleType) ||
+    !row.heroImageUrl.trim() ||
+    !row.heroImageAlt.trim()
+  ) {
+    return null;
+  }
   const body = parseBody(row.body);
   const readingTimeMinutes = Math.max(
     1,
@@ -42,11 +71,11 @@ function toArticle(
     dek: row.dek,
     body,
     section: row.section,
-    articleType: row.articleType as Article["articleType"],
-    category: primaryCategory.name as Article["category"],
+    articleType: row.articleType,
+    category: primaryCategory.name,
     categories: articleCategories.map((category) => ({
       slug: category.slug,
-      name: category.name as Article["category"],
+      name: category.name,
       description: category.description,
     })),
     writtenBy,
@@ -90,8 +119,17 @@ async function fetchArticles(where?: SQL) {
       });
     }
   }
-  return Array.from(grouped.values())
-    .map(({ article, categories: articleCategoryRows }) => toArticle(article, articleCategoryRows))
+  const groupedValues = Array.from(grouped.values());
+  const authorRows = await getAuthorsBySlugs(
+    groupedValues.flatMap(({ article }) => [
+      article.writtenByAuthorSlug,
+      article.reviewedByAuthorSlug,
+    ]),
+  );
+  return groupedValues
+    .map(({ article, categories: articleCategoryRows }) =>
+      toArticle(article, articleCategoryRows, authorRows),
+    )
     .filter((article): article is Article => article !== null);
 }
 
@@ -189,10 +227,14 @@ export async function getArticleBySlug(
     .leftJoin(categories, eq(categories.slug, articleCategories.categorySlug))
     .where(eq(articles.slug, slug));
   const row = rows[0];
+  const authorRows = row
+    ? await getAuthorsBySlugs([row.article.writtenByAuthorSlug, row.article.reviewedByAuthorSlug])
+    : new Map();
   const article = row
     ? toArticle(
         row.article,
         rows.flatMap((item) => (item.category ? [item.category] : [])),
+        authorRows,
       )
     : null;
   if (!article) return undefined;

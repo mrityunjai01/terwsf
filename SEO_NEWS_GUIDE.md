@@ -116,7 +116,7 @@ Do not generate titles from truncated text, repeat the site name unnecessarily, 
 
 ## `NewsArticle` structured data
 
-Add JSON-LD to each article. Google says Article structured data can help it understand the title, image, author, and dates; it is helpful but is not a requirement for eligibility in Google News features.
+Add JSON-LD to each article. Google says Article structured data can help it understand the title, image, author, and dates; it is helpful but is not a requirement for eligibility in Google News features. For ordinary reported news, the resolved schema type must be `NewsArticle`; use only the approved editorial subtypes documented in the article template for analysis, opinion, or reportage. Generic `Article` is not a substitute.
 
 ```tsx
 const jsonLd = {
@@ -124,11 +124,7 @@ const jsonLd = {
   "@type": "NewsArticle",
   headline: article.title,
   description: article.dek,
-  image: [
-    article.heroImageUrl,
-    article.heroImageUrl4x3,
-    article.heroImageUrl1x1,
-  ].filter(Boolean),
+  image: [article.heroImageUrl],
   articleSection: article.category,
   datePublished: article.publishedAt.toISOString(),
   dateModified: article.updatedAt.toISOString(),
@@ -150,7 +146,7 @@ const jsonLd = {
     url: "https://example.com",
     logo: {
       "@type": "ImageObject",
-      url: "https://example.com/logo.png",
+      url: "https://example.com/logo.svg",
     },
   },
   mainEntityOfPage: {
@@ -165,7 +161,7 @@ const jsonLd = {
 />
 ```
 
-The structured data must describe the actual article. Do not add fake authors, dates, ratings, or images that are not visible or relevant to the page.
+The structured data must describe the actual article. Use the single licensed hero image as the authoritative article image unless the data model explicitly provides additional real image URLs. Do not add fake authors, dates, ratings, or images that are not visible or relevant to the page.
 
 ## News sitemap
 

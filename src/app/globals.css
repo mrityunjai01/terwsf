@@ -161,6 +161,99 @@ p {
   margin: 0;
   color: var(--muted);
 }
+.market-pulse-header {
+  display: grid;
+  gap: 18px;
+  padding: 28px 0 34px;
+  border-bottom: 1px solid var(--line);
+}
+.market-pulse-notice {
+  margin: 24px 0 0;
+  padding: 14px 16px;
+  border: 1px solid #e6c27a;
+  background: #fff8e7;
+  color: #6c5119;
+  font-size: 14px;
+}
+.market-pulse-live-indicator {
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 700;
+}
+.market-pulse-empty {
+  margin-top: 34px;
+  padding: 42px;
+  background: var(--surface);
+  border: 1px dashed var(--line);
+}
+.market-pulse-empty h2 {
+  margin-bottom: 12px;
+}
+.market-pulse-empty p {
+  max-width: 660px;
+  margin: 0;
+  color: var(--muted);
+}
+.market-pulse-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 34px;
+}
+.market-pulse-card {
+  display: grid;
+  gap: 14px;
+  padding: 22px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.market-pulse-card-topline,
+.market-pulse-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.market-pulse-symbol {
+  font-size: 19px;
+  font-weight: 700;
+}
+.market-pulse-name,
+.market-pulse-meta {
+  color: var(--muted);
+  font-size: 13px;
+}
+.market-pulse-status {
+  color: var(--green);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.market-pulse-status.stale {
+  color: var(--accent);
+}
+.market-pulse-price {
+  font-family: Georgia, serif;
+  font-size: 34px;
+  letter-spacing: -0.04em;
+}
+.market-pulse-change {
+  font-size: 14px;
+  font-weight: 700;
+}
+.market-pulse-change.positive {
+  color: var(--green);
+}
+.market-pulse-change.negative {
+  color: var(--accent);
+}
+.market-pulse-meta {
+  align-items: center;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
 .story-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -366,7 +459,8 @@ p {
   }
   .lead,
   .story-grid,
-  .category-nav {
+  .category-nav,
+  .market-pulse-grid {
     grid-template-columns: 1fr;
     gap: 26px;
   }

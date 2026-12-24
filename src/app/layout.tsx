@@ -39,6 +39,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
                     {category}
                   </Link>
                 ))}
+                <Link href="/market-pulse">Market Pulse</Link>
                 <Link href="/authors">Authors</Link>
                 {process.env.NODE_ENV !== "production" && <Link href="/admin">Admin</Link>}
               </nav>

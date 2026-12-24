@@ -94,7 +94,7 @@ Structured data should include:
 - `author` pointing to the written-by author page;
 - `reviewedBy` pointing to the reviewer author page;
 - `articleSection` equal to the visible category;
-- `publisher` and publisher logo;
+- `publisher` and the real publisher logo asset;
 - `mainEntityOfPage` equal to the canonical article URL;
 - `BreadcrumbList` matching the visible breadcrumbs.
 
@@ -109,7 +109,9 @@ The page should select schema from editorial metadata rather than infer it from 
 | `OpinionNewsArticle` | `OpinionNewsArticle` | Signed opinion or editorial viewpoint | 
 | `ReportageNewsArticle` | `ReportageNewsArticle` | Original reporting, interviews, or field reporting | 
 
-`articleSection` should come from the controlled category list: Markets, Companies, Technology, Economy, or Policy. The visible label, database value, URL taxonomy, and JSON-LD value must agree.
+`articleSection` must come from the related row in the database `categories` table and resolve to the controlled category list: Markets, Companies, Technology, Economy, or Policy. The visible label, database value, URL taxonomy, and JSON-LD value must agree. Reject malformed category values rather than casting them into the article type.
+
+Use the article's single licensed `heroImageUrl` as the authoritative structured-data image. Additional aspect-ratio image fields are optional and should not be assumed unless they are present in the database model.
 
 ## Performance requirements
 
