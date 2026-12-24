@@ -17,7 +17,7 @@
     "admin:hash": "node scripts/create-admin-password-hash.mjs"
   },
   "dependencies": {
-    "drizzle-orm": "^0.44.5",
+    "drizzle-orm": "^0.45.2",
     "next": "^15.5.7",
     "postgres": "^3.4.7",
     "react": "^19.1.0",
