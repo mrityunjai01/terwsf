@@ -53,6 +53,7 @@ export const articles = pgTable(
   },
   (table) => [
     index("articles_published_idx").on(table.published, table.publishedAt),
+    index("articles_published_updated_idx").on(table.published, table.updatedAt),
     index("articles_section_idx").on(table.section),
   ],
 );

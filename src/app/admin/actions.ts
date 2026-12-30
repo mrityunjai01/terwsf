@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { db } from "@/src/db/client";
 import { articles } from "@/src/db/schema";
@@ -18,13 +19,19 @@ export async function publishArticle(formData: FormData) {
   }
 
   const now = new Date();
-  await db
+  const updated = await db
     .update(articles)
     .set({ published: true, publishedAt: now, updatedAt: now })
-    .where(eq(articles.id, articleId));
+    .where(eq(articles.id, articleId))
+    .returning({ id: articles.id });
+
+  if (updated.length !== 1) {
+    throw new Error("Article was not found or is already published.");
+  }
 
   revalidatePath("/");
   revalidatePath("/admin");
   revalidatePath("/sitemap.xml");
   revalidatePath("/news-sitemap.xml");
+  redirect("/admin");
 }

@@ -93,7 +93,7 @@ function toArticle(
   };
 }
 
-async function fetchArticles(where?: SQL) {
+async function fetchArticles(where?: SQL, limit?: number) {
   if (!db) return [];
 
   const query = db
@@ -101,9 +101,10 @@ async function fetchArticles(where?: SQL) {
     .from(articles)
     .leftJoin(articleCategories, eq(articleCategories.articleId, articles.id))
     .leftJoin(categories, eq(categories.slug, articleCategories.categorySlug));
-  const rows = where
-    ? await query.where(where).orderBy(desc(articles.updatedAt))
-    : await query.orderBy(desc(articles.updatedAt));
+  const orderedQuery = where
+    ? query.where(where).orderBy(desc(articles.updatedAt))
+    : query.orderBy(desc(articles.updatedAt));
+  const rows = limit === undefined ? await orderedQuery : await orderedQuery.limit(limit);
   const grouped = new Map<
     string,
     { article: typeof articles.$inferSelect; categories: ArticleCategoryRow[] }
@@ -137,7 +138,7 @@ export function isPublicArticle(article: Article, now = new Date()) {
   return article.published && article.publishedAt !== null && article.publishedAt <= now;
 }
 
-export async function getArticles(options: { includeUnpublished?: boolean } = {}) {
+export async function getArticles(options: { includeUnpublished?: boolean; limit?: number } = {}) {
   if (!db) return [];
 
   const includeUnpublished = options.includeUnpublished ?? includeUnpublishedInDevelopment;
@@ -146,6 +147,7 @@ export async function getArticles(options: { includeUnpublished?: boolean } = {}
     includeUnpublished
       ? undefined
       : and(eq(articles.published, true), lte(articles.publishedAt, now)),
+    options.limit,
   );
 }
 
@@ -157,15 +159,8 @@ export function getVisibleArticles() {
   return getArticles({ includeUnpublished: includeUnpublishedInDevelopment });
 }
 
-export async function getLatestArticles(limit = 5) {
-  const articles = await getVisibleArticles();
-  return articles
-    .sort((left, right) => {
-      const leftTime = left.publishedAt?.getTime() ?? 0;
-      const rightTime = right.publishedAt?.getTime() ?? 0;
-      return rightTime - leftTime;
-    })
-    .slice(0, limit);
+export async function getLatestArticles(limit = 15) {
+  return getArticles({ includeUnpublished: includeUnpublishedInDevelopment, limit });
 }
 
 export async function getArticlesByCategory(
@@ -245,4 +240,14 @@ export async function getArticleBySlug(
 
 export function getAllArticles() {
   return getArticles({ includeUnpublished: true });
+}
+
+/**
+ * Admin needs to see imported records even when they are not yet valid public
+ * Article objects. Keep this read path raw so editorial users can repair
+ * missing categories, authors, article types, or media metadata.
+ */
+export async function getRawArticlesForAdmin() {
+  if (!db) return [];
+  return db.select().from(articles).orderBy(desc(articles.updatedAt));
 }

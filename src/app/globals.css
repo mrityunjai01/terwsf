@@ -405,6 +405,28 @@ p {
 .admin-table td form {
   margin: 0;
 }
+.pipeline-panel {
+  display: grid;
+  gap: 4px;
+  min-width: 150px;
+  color: var(--muted);
+  font-size: 12px;
+  text-transform: capitalize;
+}
+.pipeline-panel b {
+  color: var(--ink);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.pipeline-unavailable {
+  color: var(--muted);
+  font-size: 12px;
+}
+.pipeline-error {
+  color: #a54326;
+  font-size: 11px;
+}
 .admin-table button {
   border: 1px solid var(--accent);
   padding: 8px 12px;

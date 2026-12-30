@@ -12,6 +12,18 @@ type Props = { params: Promise<{ slug: string }> };
 
 export const revalidate = 300;
 
+function formatUtcDate(date: Date) {
+  return date.toLocaleString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "UTC",
+    timeZoneName: "short",
+  });
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const article = await getArticleBySlug(slug, {
@@ -124,15 +136,9 @@ export default async function ArticlePage({ params }: Props) {
             <Link href={`/authors/${article.reviewedBy.slug}`}>{article.reviewedBy.name}</Link> ·{" "}
             Reading time: {article.readingTimeMinutes} min ·{" "}
             {article.publishedAt
-              ? `Published ${article.publishedAt.toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC", timeZoneName: "short" })}`
+              ? `Published ${formatUtcDate(article.publishedAt)}`
               : "Unpublished preview"}{" "}
-            · Updated{" "}
-            {article.updatedAt.toLocaleString("en-US", {
-              dateStyle: "medium",
-              timeStyle: "short",
-              timeZone: "UTC",
-              timeZoneName: "short",
-            })}
+            · Updated {formatUtcDate(article.updatedAt)}
           </div>
         </header>
         <Image
