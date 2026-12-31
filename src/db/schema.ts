@@ -38,6 +38,7 @@ export const articles = pgTable(
     dek: text("dek").notNull(),
     body: text("body").notNull(),
     section: text("section").notNull(),
+    category: text("category").notNull().default("corporate-news"),
     articleType: text("article_type").notNull(),
     writtenByAuthorSlug: text("written_by_author_slug").notNull(),
     reviewedByAuthorSlug: text("reviewed_by_author_slug").notNull(),

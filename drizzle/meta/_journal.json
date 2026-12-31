@@ -1,0 +1,104 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1795879307521,
+      "tag": "0000_noisy_landau",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795880866295,
+      "tag": "0001_useful_the_twelve",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795881000000,
+      "tag": "0002_market_pulse",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795881100000,
+      "tag": "0003_bound_article_listing",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798632000000,
+      "tag": "0004_restore_article_category_links",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798633000000,
+      "tag": "0005_pipeline_editorial_review_notifications",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798633100000,
+      "tag": "0006_pipeline_event_pipeline",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798633200000,
+      "tag": "0007_pipeline_operations_observability",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798633300000,
+      "tag": "0008_pipeline_process_crashes",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798633400000,
+      "tag": "0009_pipeline_runtime_identity",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798633500000,
+      "tag": "0010_pipeline_market_pulse",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798633600000,
+      "tag": "0011_pipeline_atomic_canonical_deduplication",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798633700000,
+      "tag": "0012_ai_filter_stage",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798620100339,
+      "tag": "0013_gray_scrambler",
+      "breakpoints": true
+    }
+  ]
+}
