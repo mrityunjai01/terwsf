@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { publishArticle } from "@/src/app/admin/actions";
+import { publishArticle, unpublishArticle } from "@/src/app/admin/actions";
 import { logoutAdmin } from "@/src/app/admin/login/actions";
 import { requireAdminRole } from "@/src/lib/admin-auth";
 import { getRawArticlesForAdmin } from "@/src/lib/articles";
@@ -98,12 +98,10 @@ export default async function AdminPage() {
                       })}
                     </td>
                     <td>
-                      {!article.published && (
-                        <form action={publishArticle}>
-                          <input type="hidden" name="articleId" value={article.id} />
-                          <button type="submit">Publish</button>
-                        </form>
-                      )}
+                      <form action={article.published ? unpublishArticle : publishArticle}>
+                        <input type="hidden" name="articleId" value={article.id} />
+                        <button type="submit">{article.published ? "Unpublish" : "Publish"}</button>
+                      </form>
                     </td>
                   </tr>
                 ))}
