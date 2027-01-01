@@ -2,9 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { db } from "@/src/db/client";
-import { articles } from "@/src/db/schema";
+import { articles, authors } from "@/src/db/schema";
 import { requireAdminRole } from "@/src/lib/admin-auth";
 
 export async function publishArticle(formData: FormData) {
@@ -16,6 +16,27 @@ export async function publishArticle(formData: FormData) {
   }
   if (!db) {
     throw new Error("The database is not configured.");
+  }
+
+  const source = await db
+    .select({
+      writtenByAuthorSlug: articles.writtenByAuthorSlug,
+      reviewedByAuthorSlug: articles.reviewedByAuthorSlug,
+    })
+    .from(articles)
+    .where(eq(articles.id, articleId))
+    .limit(1);
+  if (source.length !== 1) throw new Error("Article was not found.");
+  const authorSlugs = [source[0].writtenByAuthorSlug, source[0].reviewedByAuthorSlug];
+  const verifiedAuthors = await db
+    .select({ slug: authors.slug })
+    .from(authors)
+    .where(and(inArray(authors.slug, authorSlugs), eq(authors.verified, true)));
+  if (
+    verifiedAuthors.length !== new Set(authorSlugs).size ||
+    verifiedAuthors.some((author) => !author.slug)
+  ) {
+    throw new Error("Both written-by and reviewed-by authors must exist before publication.");
   }
 
   const now = new Date();

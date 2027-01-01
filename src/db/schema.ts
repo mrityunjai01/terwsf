@@ -22,6 +22,10 @@ export const authors = pgTable("authors", {
   name: text("name").notNull(),
   role: text("role").notNull(),
   bio: text("bio").notNull(),
+  verified: boolean("verified").notNull().default(false),
+  credentials: text("credentials"),
+  expertise: text("expertise"),
+  location: text("location"),
 });
 
 export const tags = pgTable("tags", {
@@ -40,8 +44,12 @@ export const articles = pgTable(
     section: text("section").notNull(),
     category: text("category").notNull().default("corporate-news"),
     articleType: text("article_type").notNull(),
-    writtenByAuthorSlug: text("written_by_author_slug").notNull(),
-    reviewedByAuthorSlug: text("reviewed_by_author_slug").notNull(),
+    writtenByAuthorSlug: text("written_by_author_slug")
+      .notNull()
+      .references(() => authors.slug),
+    reviewedByAuthorSlug: text("reviewed_by_author_slug")
+      .notNull()
+      .references(() => authors.slug),
     sourceName: text("source_name").notNull(),
     sourceUrl: text("source_url").notNull(),
     heroImageUrl: text("hero_image_url").notNull(),

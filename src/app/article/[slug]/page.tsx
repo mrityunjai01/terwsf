@@ -12,6 +12,13 @@ type Props = { params: Promise<{ slug: string }> };
 
 export const revalidate = 300;
 
+function renderInlineMarkdown(text: string) {
+  return text.split(/(\*\*[^*]+\*\*)/g).map((part, index) => {
+    const match = part.match(/^\*\*(.+)\*\*$/);
+    return match ? <strong key={`${part}-${index}`}>{match[1]}</strong> : part;
+  });
+}
+
 function formatUtcDate(date: Date) {
   return date.toLocaleString("en-US", {
     year: "numeric",
@@ -127,6 +134,7 @@ export default async function ArticlePage({ params }: Props) {
           <div className="eyebrow">
             <Link href={`/${categorySlug(article.category)}`}>{article.category}</Link>
           </div>
+          <p className="article-type">{article.articleType}</p>
           <h1>{article.title}</h1>
           <p className="dek">{article.dek}</p>
           <div className="meta">
@@ -152,7 +160,7 @@ export default async function ArticlePage({ params }: Props) {
         />
         <div className="article-body">
           {article.body.map((paragraph, index) => (
-            <p key={`${article.id}-${index}`}>{paragraph}</p>
+            <p key={`${article.id}-${index}`}>{renderInlineMarkdown(paragraph)}</p>
           ))}
         </div>
         <p className="source">

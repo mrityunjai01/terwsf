@@ -45,6 +45,9 @@ export default async function AuthorPage({ params }: Props) {
     name: author.name,
     description: author.bio,
     url: `${site.url}/authors/${author.slug}`,
+    ...(author.credentials ? { hasCredential: author.credentials } : {}),
+    ...(author.expertise ? { knowsAbout: author.expertise } : {}),
+    ...(author.location ? { homeLocation: author.location } : {}),
   };
 
   return (
@@ -59,6 +62,21 @@ export default async function AuthorPage({ params }: Props) {
           <div className="eyebrow">Editorial contributor</div>
           <h1>{author.name}</h1>
           <p className="dek">{author.bio}</p>
+          {author.credentials && (
+            <p>
+              <strong>Credentials:</strong> {author.credentials}
+            </p>
+          )}
+          {author.expertise && (
+            <p>
+              <strong>Expertise:</strong> {author.expertise}
+            </p>
+          )}
+          {author.location && (
+            <p>
+              <strong>Location:</strong> {author.location}
+            </p>
+          )}
           <p className="meta">
             {writtenCount} {writtenCount === 1 ? "article" : "articles"} written · {articles.length}{" "}
             {articles.length === 1 ? "article" : "articles"} contributed

@@ -19,6 +19,16 @@ export function CategoryPage({ category, description, articles }: Props) {
       { "@type": "ListItem", position: 2, name: category, item: `${site.url}/${slug}` },
     ],
   };
+  const itemListJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    itemListElement: articles.map((article, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: article.title,
+      url: `${site.url}/article/${article.slug}`,
+    })),
+  };
 
   return (
     <main className="page">
@@ -43,8 +53,12 @@ export function CategoryPage({ category, description, articles }: Props) {
                 </h2>
                 <p>{article.dek}</p>
                 <div className="meta">
-                  Written by{" "}
+                  {article.articleType} · Written by{" "}
                   <Link href={`/authors/${article.writtenBy.slug}`}>{article.writtenBy.name}</Link>{" "}
+                  · Reviewed by{" "}
+                  <Link href={`/authors/${article.reviewedBy.slug}`}>
+                    {article.reviewedBy.name}
+                  </Link>{" "}
                   ·{" "}
                   {article.publishedAt
                     ? article.publishedAt.toLocaleDateString("en-US", {
@@ -66,6 +80,10 @@ export function CategoryPage({ category, description, articles }: Props) {
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd) }}
         />
       </div>
     </main>

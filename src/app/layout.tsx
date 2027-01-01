@@ -10,8 +10,11 @@ export const metadata: Metadata = {
   title: { default: site.name, template: `%s | ${site.name}` },
   description: site.description,
   icons: {
-    icon: "/favicon.svg",
-    shortcut: "/favicon.svg",
+    icon: [
+      { url: "/favicon.ico", sizes: "16x16 32x32 48x48" },
+      { url: "/favicon.svg", type: "image/svg+xml" },
+    ],
+    shortcut: "/favicon.ico",
     apple: "/favicon.svg",
   },
   robots: { index: true, follow: true, "max-image-preview": "large" },
@@ -50,12 +53,6 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
               </nav>
             </div>
           </header>
-          <div className="editorial-disclosure" role="note">
-            <div className="container">
-              Our coverage is created by experts using proprietary research unique to WealthScape
-              Finance.
-            </div>
-          </div>
           {children}
           {latestArticles.length > 0 && (
             <section className="latest-news" aria-labelledby="latest-news-heading">
@@ -82,7 +79,20 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           )}
           <footer className="footer">
             <div className="container">
-              Independent reporting on markets, companies, and technology.
+              <p>Independent reporting on markets, companies, and technology.</p>
+              <p>
+                WealthScape Finance is not affiliated with, endorsed by, or operated by Fidelity
+                Investments, Wealthscape, or Wealthscape Investor.
+              </p>
+              <nav className="footer-links" aria-label="Trust and legal links">
+                <Link href="/about">About</Link>
+                <Link href="/editorial-standards">Editorial standards</Link>
+                <Link href="/corrections">Corrections</Link>
+                <Link href="/disclosures">Disclosures</Link>
+                <Link href="/contact">Contact</Link>
+                <Link href="/privacy-policy">Privacy</Link>
+                <Link href="/terms">Terms</Link>
+              </nav>
             </div>
           </footer>
         </div>

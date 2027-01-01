@@ -28,6 +28,20 @@ export async function GET() {
   const allLastModified = latestUpdate(publishedArticles) ?? new Date();
   const entries = [
     { url: site.url, lastModified: allLastModified, changeFrequency: "hourly", priority: "1.0" },
+    ...[
+      "about",
+      "editorial-standards",
+      "corrections",
+      "disclosures",
+      "contact",
+      "privacy-policy",
+      "terms",
+    ].map((slug) => ({
+      url: `${site.url}/${slug}`,
+      lastModified: allLastModified,
+      changeFrequency: "monthly",
+      priority: "0.4",
+    })),
     {
       url: `${site.url}/authors`,
       lastModified: allLastModified,
