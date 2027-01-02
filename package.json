@@ -14,7 +14,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node scripts/db-migrate.mjs",
     "db:studio": "drizzle-kit studio",
-    "admin:hash": "node scripts/create-admin-password-hash.mjs"
+    "admin:hash": "node scripts/create-admin-password-hash.mjs",
+    "validate:articles": "node scripts/validate-articles.mjs"
   },
   "dependencies": {
     "drizzle-orm": "^0.44.5",
