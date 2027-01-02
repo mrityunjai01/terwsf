@@ -1,0 +1,1 @@
+../wsonline/breaking-news-main-goal.md
