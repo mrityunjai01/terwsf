@@ -2,8 +2,12 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getArticleBySlug, getArticleDisplayTitle, isPublicArticle } from "@/src/lib/articles";
-import { getRelatedArticles } from "@/src/lib/articles";
+import {
+  getArticleBySlug,
+  getArticleDisplayTitle,
+  getRelatedArticles,
+  isPublicArticle,
+} from "@/src/lib/articles";
 import { includeUnpublishedInDevelopment } from "@/src/lib/content-config";
 import { site } from "@/src/lib/site";
 import { categorySlug } from "@/src/lib/taxonomy";

@@ -1,4 +1,5 @@
-import { getArticleDisplayTitle, getPublishedArticles } from "@/src/lib/articles";
+import { getArticleDisplayTitle } from "@/src/lib/articles";
+import { getCachedPublishedArticles } from "@/src/lib/cached-articles";
 import { site } from "@/src/lib/site";
 import type { Article } from "@/src/types/article";
 
@@ -15,7 +16,7 @@ function escapeXml(value: string) {
 
 export async function GET() {
   const cutoff = Date.now() - 48 * 60 * 60 * 1000;
-  const articles: Article[] = (await getPublishedArticles())
+  const articles: Article[] = (await getCachedPublishedArticles())
     .filter((article) => article.publishedAt !== null && article.publishedAt.getTime() >= cutoff)
     .slice(0, 1000);
   const urls = articles

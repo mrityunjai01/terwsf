@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { getArticleDisplayTitle, getVisibleArticles } from "@/src/lib/articles";
+import { getArticleDisplayTitle } from "@/src/lib/articles";
+import { getCachedVisibleArticles } from "@/src/lib/cached-articles";
 import { CATEGORIES, CATEGORY_DESCRIPTIONS, categorySlug } from "@/src/lib/taxonomy";
 
 export const revalidate = 120;
 
 export default async function HomePage() {
-  const articles = await getVisibleArticles();
+  const articles = await getCachedVisibleArticles();
   const [lead, ...rest] = articles;
   return (
     <main className="page">

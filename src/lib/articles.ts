@@ -155,8 +155,8 @@ export function getPublishedArticles() {
   return getArticles({ includeUnpublished: false });
 }
 
-export function getVisibleArticles() {
-  return getArticles({ includeUnpublished: includeUnpublishedInDevelopment });
+export function getVisibleArticles(options: { limit?: number } = {}) {
+  return getArticles({ includeUnpublished: includeUnpublishedInDevelopment, limit: options.limit });
 }
 
 export async function getLatestArticles(limit = 15) {
@@ -165,7 +165,7 @@ export async function getLatestArticles(limit = 15) {
 
 export async function getArticlesByCategory(
   category: Article["category"],
-  options: { includeUnpublished?: boolean } = {},
+  options: { includeUnpublished?: boolean; limit?: number } = {},
 ) {
   const includeUnpublished = options.includeUnpublished ?? includeUnpublishedInDevelopment;
   const now = new Date();
@@ -174,6 +174,7 @@ export async function getArticlesByCategory(
     includeUnpublished
       ? categoryFilter
       : and(categoryFilter, eq(articles.published, true), lte(articles.publishedAt, now)),
+    options.limit,
   );
 }
 

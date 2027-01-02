@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { CategoryPage } from "@/src/app/_components/category-page";
-import { getArticlesByCategory } from "@/src/lib/articles";
+import { getCachedArticlesByCategory } from "@/src/lib/cached-articles";
 
 export const revalidate = 120;
 
 export async function generateMetadata(): Promise<Metadata> {
-  const articles = await getArticlesByCategory("Markets");
+  const articles = await getCachedArticlesByCategory("Markets");
   return {
     title: "Markets news and analysis",
     description: "Reviewed coverage of markets, prices, rates, and investor-relevant developments.",
@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function MarketsPage() {
-  const articles = await getArticlesByCategory("Markets");
+  const articles = await getCachedArticlesByCategory("Markets");
   return (
     <CategoryPage
       category="Markets"

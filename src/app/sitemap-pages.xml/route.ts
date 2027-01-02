@@ -1,4 +1,4 @@
-import { getPublishedArticles } from "@/src/lib/articles";
+import { getCachedPublishedArticles } from "@/src/lib/cached-articles";
 import { getAuthors } from "@/src/lib/authors";
 import { site } from "@/src/lib/site";
 import { CATEGORIES, categorySlug } from "@/src/lib/taxonomy";
@@ -14,7 +14,7 @@ function escapeXml(value: string) {
     .replaceAll("'", "&apos;");
 }
 
-function latestUpdate(articles: Awaited<ReturnType<typeof getPublishedArticles>>) {
+function latestUpdate(articles: Awaited<ReturnType<typeof getCachedPublishedArticles>>) {
   return articles.reduce<Date | undefined>(
     (latest, article) =>
       !latest || article.updatedAt.getTime() > latest.getTime() ? article.updatedAt : latest,
@@ -23,7 +23,7 @@ function latestUpdate(articles: Awaited<ReturnType<typeof getPublishedArticles>>
 }
 
 export async function GET() {
-  const publishedArticles = await getPublishedArticles();
+  const publishedArticles = await getCachedPublishedArticles();
   const authors = await getAuthors();
   const allLastModified = latestUpdate(publishedArticles) ?? new Date();
   const entries = [

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getArticleDisplayTitle, getLatestArticles } from "@/src/lib/articles";
+import { getArticleDisplayTitle } from "@/src/lib/articles";
+import { getCachedLatestArticles } from "@/src/lib/cached-articles";
 import { site } from "@/src/lib/site";
 import { CATEGORIES, categorySlug } from "@/src/lib/taxonomy";
 import "./globals.css";
@@ -30,7 +31,7 @@ export const metadata: Metadata = {
 export const revalidate = 120;
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const latestArticles = await getLatestArticles();
+  const latestArticles = await getCachedLatestArticles();
 
   return (
     <html lang="en">

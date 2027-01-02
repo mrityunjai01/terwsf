@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { CategoryPage } from "@/src/app/_components/category-page";
-import { getArticlesByCategory } from "@/src/lib/articles";
+import { getCachedArticlesByCategory } from "@/src/lib/cached-articles";
 
 export const revalidate = 120;
 
 export async function generateMetadata(): Promise<Metadata> {
-  const articles = await getArticlesByCategory("Technology");
+  const articles = await getCachedArticlesByCategory("Technology");
   return {
     title: "Technology news and analysis",
     description: "Reviewed coverage of technology companies, platforms, and industry change.",
@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function TechnologyPage() {
-  const articles = await getArticlesByCategory("Technology");
+  const articles = await getCachedArticlesByCategory("Technology");
   return (
     <CategoryPage
       category="Technology"

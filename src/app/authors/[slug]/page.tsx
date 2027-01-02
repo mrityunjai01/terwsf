@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getArticleDisplayTitle, getPublishedArticles } from "@/src/lib/articles";
+import { getArticleDisplayTitle } from "@/src/lib/articles";
 import { getAuthorBySlug, getAuthors } from "@/src/lib/authors";
+import { getCachedPublishedArticles } from "@/src/lib/cached-articles";
 import { site } from "@/src/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -18,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const author = await getAuthorBySlug(slug);
   if (!author) return { title: "Author not found", robots: { index: false, follow: false } };
 
-  const articles = (await getPublishedArticles()).filter(
+  const articles = (await getCachedPublishedArticles()).filter(
     (article) => article.writtenBy.slug === author.slug || article.reviewedBy.slug === author.slug,
   );
   const url = `${site.url}/authors/${author.slug}`;
@@ -35,7 +36,7 @@ export default async function AuthorPage({ params }: Props) {
   const author = await getAuthorBySlug(slug);
   if (!author) notFound();
 
-  const articles = (await getPublishedArticles()).filter(
+  const articles = (await getCachedPublishedArticles()).filter(
     (article) => article.writtenBy.slug === author.slug || article.reviewedBy.slug === author.slug,
   );
   const writtenCount = articles.filter((article) => article.writtenBy.slug === author.slug).length;

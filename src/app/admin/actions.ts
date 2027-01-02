@@ -1,11 +1,12 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { and, eq, inArray } from "drizzle-orm";
 import { db } from "@/src/db/client";
 import { articles, authors } from "@/src/db/schema";
 import { requireAdminRole } from "@/src/lib/admin-auth";
+import { ARTICLE_COLLECTION_CACHE_TAG } from "@/src/lib/cached-articles";
 
 export async function publishArticle(formData: FormData) {
   await requireAdminRole(["admin", "editor"]);
@@ -54,6 +55,7 @@ export async function publishArticle(formData: FormData) {
   revalidatePath("/admin");
   revalidatePath("/sitemap.xml");
   revalidatePath("/news-sitemap.xml");
+  revalidateTag(ARTICLE_COLLECTION_CACHE_TAG);
   redirect("/admin");
 }
 
@@ -83,5 +85,6 @@ export async function unpublishArticle(formData: FormData) {
   revalidatePath("/admin");
   revalidatePath("/sitemap.xml");
   revalidatePath("/news-sitemap.xml");
+  revalidateTag(ARTICLE_COLLECTION_CACHE_TAG);
   redirect("/admin");
 }

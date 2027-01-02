@@ -1,4 +1,3 @@
-import { getPublishedArticles } from "@/src/lib/articles";
 import { site } from "@/src/lib/site";
 
 export const dynamic = "force-dynamic";
