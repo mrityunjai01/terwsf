@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getVisibleArticles } from "@/src/lib/articles";
+import { getArticleDisplayTitle, getVisibleArticles } from "@/src/lib/articles";
 import { CATEGORIES, CATEGORY_DESCRIPTIONS, categorySlug } from "@/src/lib/taxonomy";
 
 export const revalidate = 300;
@@ -47,7 +47,7 @@ export default async function HomePage() {
                 <Link href={`/${categorySlug(lead.category)}`}>{lead.category}</Link>
               </div>
               <h2>
-                <Link href={`/article/${lead.slug}`}>{lead.title}</Link>
+                <Link href={`/article/${lead.slug}`}>{getArticleDisplayTitle(lead)}</Link>
               </h2>
               <p>{lead.dek}</p>
               <div className="meta">
@@ -67,7 +67,7 @@ export default async function HomePage() {
                   <Link href={`/${categorySlug(article.category)}`}>{article.category}</Link>
                 </div>
                 <h2>
-                  <Link href={`/article/${article.slug}`}>{article.title}</Link>
+                  <Link href={`/article/${article.slug}`}>{getArticleDisplayTitle(article)}</Link>
                 </h2>
                 <p>{article.dek}</p>
                 <div className="meta">

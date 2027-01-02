@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getPublishedArticles } from "@/src/lib/articles";
+import { getArticleDisplayTitle, getPublishedArticles } from "@/src/lib/articles";
 import { getAuthorBySlug, getAuthors } from "@/src/lib/authors";
 import { site } from "@/src/lib/site";
 
@@ -99,7 +99,7 @@ export default async function AuthorPage({ params }: Props) {
               {articles.map((article) => (
                 <Link className="story-card" href={`/article/${article.slug}`} key={article.id}>
                   <div className="eyebrow">{article.category}</div>
-                  <h3>{article.title}</h3>
+                  <h3>{getArticleDisplayTitle(article)}</h3>
                   <p>{article.dek}</p>
                   <div className="meta">
                     {article.writtenBy.slug === author.slug ? "Written by" : "Reviewed by"} ·{" "}

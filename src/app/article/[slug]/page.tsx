@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getArticleBySlug, isPublicArticle } from "@/src/lib/articles";
+import { getArticleBySlug, getArticleDisplayTitle, isPublicArticle } from "@/src/lib/articles";
 import { getRelatedArticles } from "@/src/lib/articles";
 import { includeUnpublishedInDevelopment } from "@/src/lib/content-config";
 import { site } from "@/src/lib/site";
@@ -39,15 +39,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!article) return { title: "Article not found", robots: { index: false, follow: false } };
   const publicArticle = isPublicArticle(article);
   const url = `${site.url}/article/${article.slug}`;
+  const displayTitle = getArticleDisplayTitle(article);
   return {
-    title: article.seoTitle ?? article.title,
+    title: displayTitle,
     description: article.seoDescription ?? article.dek,
     alternates: { canonical: url },
     robots: { index: publicArticle, follow: true, "max-image-preview": "large" },
     openGraph: {
       type: "article",
       url,
-      title: article.title,
+      title: displayTitle,
       description: article.dek,
       ...(article.publishedAt ? { publishedTime: article.publishedAt.toISOString() } : {}),
       modifiedTime: article.updatedAt.toISOString(),
@@ -56,7 +57,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
     twitter: {
       card: "summary_large_image",
-      title: article.title,
+      title: displayTitle,
       description: article.dek,
       images: [article.heroImageUrl],
     },
@@ -70,6 +71,7 @@ export default async function ArticlePage({ params }: Props) {
   });
   if (!article || (!includeUnpublishedInDevelopment && !isPublicArticle(article))) notFound();
   const url = `${site.url}/article/${article.slug}`;
+  const displayTitle = getArticleDisplayTitle(article);
   const relatedArticles = await getRelatedArticles(article);
   const categoryUrl = `${site.url}/${categorySlug(article.category)}`;
   const breadcrumbJsonLd = {
@@ -77,7 +79,7 @@ export default async function ArticlePage({ params }: Props) {
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "Home", item: site.url },
       { "@type": "ListItem", position: 2, name: article.category, item: categoryUrl },
-      { "@type": "ListItem", position: 3, name: article.title, item: url },
+      { "@type": "ListItem", position: 3, name: displayTitle, item: url },
     ],
   };
   const jsonLd = {
@@ -86,7 +88,7 @@ export default async function ArticlePage({ params }: Props) {
       {
         "@type": article.articleType,
         "@id": `${url}#article`,
-        headline: article.title,
+        headline: displayTitle,
         description: article.dek,
         articleSection: article.category,
         image: [article.heroImageUrl],
@@ -128,14 +130,14 @@ export default async function ArticlePage({ params }: Props) {
         <nav className="meta breadcrumbs" aria-label="Breadcrumb">
           <Link href="/">Home</Link> <span aria-hidden="true">/</span>{" "}
           <Link href={`/${categorySlug(article.category)}`}>{article.category}</Link>{" "}
-          <span aria-hidden="true">/</span> <span>{article.title}</span>
+          <span aria-hidden="true">/</span> <span>{displayTitle}</span>
         </nav>
         <header className="article-header">
           <div className="eyebrow">
             <Link href={`/${categorySlug(article.category)}`}>{article.category}</Link>
           </div>
           <p className="article-type">{article.articleType}</p>
-          <h1>{article.title}</h1>
+          <h1>{displayTitle}</h1>
           <p className="dek">{article.dek}</p>
           <div className="meta">
             Written by{" "}
@@ -175,7 +177,7 @@ export default async function ArticlePage({ params }: Props) {
             <ul>
               {relatedArticles.map((related) => (
                 <li key={related.id}>
-                  <Link href={`/article/${related.slug}`}>{related.title}</Link>
+                  <Link href={`/article/${related.slug}`}>{getArticleDisplayTitle(related)}</Link>
                 </li>
               ))}
             </ul>

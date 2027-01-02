@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getLatestArticles } from "@/src/lib/articles";
+import { getArticleDisplayTitle, getLatestArticles } from "@/src/lib/articles";
 import { site } from "@/src/lib/site";
 import { CATEGORIES, categorySlug } from "@/src/lib/taxonomy";
 import "./globals.css";
@@ -69,7 +69,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
                     <li key={article.id}>
                       <Link href={`/article/${article.slug}`}>
                         <span className="eyebrow">{article.category}</span>
-                        <span>{article.title}</span>
+                        <span>{getArticleDisplayTitle(article)}</span>
                       </Link>
                     </li>
                   ))}

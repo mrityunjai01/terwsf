@@ -138,6 +138,10 @@ export function isPublicArticle(article: Article, now = new Date()) {
   return article.published && article.publishedAt !== null && article.publishedAt <= now;
 }
 
+export function getArticleDisplayTitle(article: Pick<Article, "title" | "seoTitle">) {
+  return article.seoTitle ?? article.title;
+}
+
 export async function getArticles(options: { includeUnpublished?: boolean; limit?: number } = {}) {
   if (!db) return [];
 

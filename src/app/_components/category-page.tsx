@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Article } from "@/src/types/article";
+import { getArticleDisplayTitle } from "@/src/lib/articles";
 import { site } from "@/src/lib/site";
 import { categorySlug } from "@/src/lib/taxonomy";
 
@@ -25,7 +26,7 @@ export function CategoryPage({ category, description, articles }: Props) {
     itemListElement: articles.map((article, index) => ({
       "@type": "ListItem",
       position: index + 1,
-      name: article.title,
+      name: getArticleDisplayTitle(article),
       url: `${site.url}/article/${article.slug}`,
     })),
   };
@@ -49,7 +50,7 @@ export function CategoryPage({ category, description, articles }: Props) {
                   <Link href={`/${categorySlug(article.category)}`}>{article.category}</Link>
                 </div>
                 <h2>
-                  <Link href={`/article/${article.slug}`}>{article.title}</Link>
+                  <Link href={`/article/${article.slug}`}>{getArticleDisplayTitle(article)}</Link>
                 </h2>
                 <p>{article.dek}</p>
                 <div className="meta">
