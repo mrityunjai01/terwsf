@@ -1,6 +1,6 @@
 -- Market Pulse quote contract. Apply this migration to the same Supabase
--- PostgreSQL database used by DATABASE_URL (the transaction pooler).
--- DIRECT_URL is only needed by a migration runner, not by the worker/runtime.
+-- PostgreSQL database used by the transaction-pooler runtime URL.
+-- MIGRATION_SESSION_POOLER_URL is used by migration runners.
 
 CREATE TABLE IF NOT EXISTS market_pulse_current_quotes (
   symbol TEXT PRIMARY KEY,

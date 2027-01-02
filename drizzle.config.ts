@@ -5,7 +5,6 @@ export default defineConfig({
   out: "./drizzle",
   dialect: "postgresql",
   dbCredentials: {
-    url:
-      process.env.DIRECT_URL ?? process.env.DATABASE_URL ?? "postgresql://localhost/finance_news",
+    url: process.env.MIGRATION_SESSION_POOLER_URL ?? "postgresql://localhost/finance_news",
   },
 });

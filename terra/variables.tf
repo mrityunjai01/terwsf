@@ -27,8 +27,14 @@ variable "site_url" {
   type        = string
 }
 
-variable "database_url" {
-  description = "Supabase transaction-pooler URL used by Vercel runtime functions."
+variable "production_transaction_pooler_url" {
+  description = "Supabase transaction-pooler URL used by production Vercel runtime functions."
+  type        = string
+  sensitive   = true
+}
+
+variable "non_production_transaction_pooler_url" {
+  description = "Supabase transaction-pooler URL used by preview Vercel runtime functions."
   type        = string
   sensitive   = true
 }

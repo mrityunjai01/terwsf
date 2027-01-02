@@ -5,7 +5,8 @@ github_repository  = "mrityunjai01/terwsf"
 production_domain  = "wealthscapefinance.fyi"
 
 # Keep secrets out of this file. Set these in the shell or CI instead:
-# export TF_VAR_database_url="$DATABASE_URL"
+# export TF_VAR_production_transaction_pooler_url="$PRODUCTION_TRANSACTION_POOLER_URL"
+# export TF_VAR_non_production_transaction_pooler_url="$NON_PRODUCTION_TRANSACTION_POOLER_URL"
 # export TF_VAR_site_url="$NEXT_PUBLIC_SITE_URL"
 # export VERCEL_API_TOKEN="..."
 # Optional for a Vercel team:

@@ -19,13 +19,22 @@ resource "vercel_project" "finance_news" {
   }
 }
 
-resource "vercel_project_environment_variable" "database_url" {
+resource "vercel_project_environment_variable" "production_transaction_pooler_url" {
   project_id = vercel_project.finance_news.id
-  key        = "DATABASE_URL"
-  value      = var.database_url
-  target     = ["preview", "production"]
+  key        = "PRODUCTION_TRANSACTION_POOLER_URL"
+  value      = var.production_transaction_pooler_url
+  target     = ["production"]
   sensitive  = true
-  comment    = "Supabase transaction-pooler URL for Vercel runtime traffic."
+  comment    = "Supabase transaction-pooler URL for production Vercel runtime traffic."
+}
+
+resource "vercel_project_environment_variable" "non_production_transaction_pooler_url" {
+  project_id = vercel_project.finance_news.id
+  key        = "NON_PRODUCTION_TRANSACTION_POOLER_URL"
+  value      = var.non_production_transaction_pooler_url
+  target     = ["preview"]
+  sensitive  = true
+  comment    = "Supabase transaction-pooler URL for non-production Vercel runtime traffic."
 }
 
 resource "vercel_project_environment_variable" "site_url" {
@@ -50,7 +59,8 @@ resource "vercel_deployment" "production" {
   delete_on_destroy = false
 
   depends_on = [
-    vercel_project_environment_variable.database_url,
+    vercel_project_environment_variable.production_transaction_pooler_url,
+    vercel_project_environment_variable.non_production_transaction_pooler_url,
     vercel_project_environment_variable.site_url,
   ]
 }

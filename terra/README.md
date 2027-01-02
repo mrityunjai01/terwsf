@@ -14,7 +14,7 @@ This directory manages Vercel infrastructure with Terraform. It does not manage 
 
 Do not commit `terraform.tfvars`, `.tfstate`, `.tfstate.*`, or real credentials. Provide the Vercel token and database URL through CI secrets or environment variables.
 
-`DATABASE_URL` is the Supabase transaction-pooler URL used by Vercel runtime functions. `DIRECT_URL` is intentionally not provisioned into Vercel by this module: it is a privileged migration connection and should be supplied only to the Drizzle migration job.
+`PRODUCTION_TRANSACTION_POOLER_URL` and `NON_PRODUCTION_TRANSACTION_POOLER_URL` are the runtime transaction-pooler URLs. `MIGRATION_SESSION_POOLER_URL` is used by Drizzle migrations and CI. `DIRECT_CONNECTION_URL` is not used. Supply secrets through protected environment/CI stores; never commit values.
 
 ## Use `.env.local` without putting secrets in Terraform files
 
@@ -24,7 +24,7 @@ Terraform does not automatically read Next.js dotenv files. Use the included wra
 ./terra/terraform-env.sh plan -input=false
 ```
 
-The wrapper reads `DATABASE_URL`, `VERCEL_SITE_URL`, and `VERCEL_API_TOKEN` from the selected env file. It exports `TF_VAR_database_url` and `TF_VAR_site_url`; the Vercel provider consumes `VERCEL_API_TOKEN` directly. Keep `NEXT_PUBLIC_SITE_URL=http://localhost:3006` for local development, set `VERCEL_SITE_URL=https://wealthscapefinance.fyi` in `.env.prod`, and keep `DIRECT_URL` out of the Vercel Terraform resources because it is reserved for Drizzle migrations.
+The wrapper reads the production and non-production transaction-pooler URLs, `VERCEL_SITE_URL`, and `VERCEL_API_TOKEN` from the selected env file. It exports the Terraform inputs for both runtime URLs. Keep `NEXT_PUBLIC_SITE_URL=http://localhost:3006` for local development and set `VERCEL_SITE_URL=https://wealthscapefinance.fyi` in `.env.prod`.
 
 Use `.env.example` only for a dry configuration check; it contains placeholders and cannot provision a real Vercel project. The wrapper accepts another dotenv file with `ENV_FILE=/path/to/file` when needed.
 
@@ -54,7 +54,7 @@ The GitHub connection requires the Vercel GitHub integration to be installed. DN
 
 1. `terraform plan` and review the infrastructure change.
 2. `terraform apply` from the protected infrastructure workflow.
-3. Run `npm run db:migrate` with `DIRECT_URL` supplied as a CI secret.
+3. Run `npm run db:migrate` with `MIGRATION_SESSION_POOLER_URL` supplied as a CI secret.
 4. Deploy through the connected Vercel Git repository.
 
 For a team account, set `vercel_team_id` and keep it consistent for all Vercel resources.

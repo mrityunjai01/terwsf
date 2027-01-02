@@ -1,8 +1,8 @@
 import { spawnSync } from "node:child_process";
 
-if (!process.env.DIRECT_URL) {
+if (!process.env.MIGRATION_SESSION_POOLER_URL) {
   throw new Error(
-    "DIRECT_URL is required for migrations. Supply the direct PostgreSQL URL; DATABASE_URL is not a migration fallback.",
+    "MIGRATION_SESSION_POOLER_URL is required for migrations.",
   );
 }
 

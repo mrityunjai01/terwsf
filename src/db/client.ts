@@ -3,10 +3,17 @@ import "server-only";
 import postgres from "postgres";
 import { drizzle } from "drizzle-orm/postgres-js";
 
-const databaseUrl = process.env.DATABASE_URL;
+const isProductionDeployment = process.env.VERCEL_ENV === "production";
+const databaseUrl = isProductionDeployment
+  ? process.env.PRODUCTION_TRANSACTION_POOLER_URL
+  : process.env.NON_PRODUCTION_TRANSACTION_POOLER_URL;
 
 if (!databaseUrl) {
-  throw new Error("DATABASE_URL is required");
+  throw new Error(
+    isProductionDeployment
+      ? "PRODUCTION_TRANSACTION_POOLER_URL is required"
+      : "NON_PRODUCTION_TRANSACTION_POOLER_URL is required",
+  );
 }
 
 function getRuntimeDatabaseUrl(value: string | undefined) {
@@ -29,11 +36,10 @@ const globalForDatabase = globalThis as typeof globalThis & {
 // Next Fast Refresh reloads server modules in development. Reuse the existing
 // Postgres client across reloads so each refresh does not consume another
 // connection from Supabase's project connection limit.
-export const sql =
-  (globalForDatabase.__wsfSql ??= postgres(getRuntimeDatabaseUrl(databaseUrl)!, {
-    max: 1,
-    prepare: false,
-    ssl: "require",
-  }));
+export const sql = (globalForDatabase.__wsfSql ??= postgres(getRuntimeDatabaseUrl(databaseUrl)!, {
+  max: 1,
+  prepare: false,
+  ssl: "require",
+}));
 
 export const db = drizzle(sql);

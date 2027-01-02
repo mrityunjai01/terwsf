@@ -19,7 +19,7 @@ Requirements: Node.js 20+, Terraform 1.6+, and a PostgreSQL database (Supabase f
 ```bash
 npm install
 cp .env.example .env.local
-# Edit .env.local with a real local/preview DATABASE_URL.
+# Edit .env.local with a real local/preview NON_PRODUCTION_TRANSACTION_POOLER_URL.
 npm run dev
 ```
 
@@ -46,21 +46,23 @@ After that, a push runs the full verification command before Git sends commits t
 
 `.env.example` contains placeholders only. Never commit `.env.local`, production credentials, or real connection strings.
 
-- `DATABASE_URL`: Supabase transaction-pooler PostgreSQL connection string for Vercel runtime traffic. Keep it server-only; do not prefix it with `NEXT_PUBLIC_` and do not read it in Client Components.
-- `DIRECT_URL`: Supabase direct PostgreSQL connection string for Drizzle migrations and administrative scripts. Keep it server-only.
+- `PRODUCTION_TRANSACTION_POOLER_URL`: Supabase transaction-pooler PostgreSQL connection string for the deployed production runtime. Keep it server-only.
+- `NON_PRODUCTION_TRANSACTION_POOLER_URL`: Supabase transaction-pooler PostgreSQL connection string for local and preview runtime traffic. Keep it server-only.
+- `MIGRATION_SESSION_POOLER_URL`: Supabase session-pooler PostgreSQL connection string for Drizzle migrations and CI. Keep it server-only.
+- `DIRECT_CONNECTION_URL`: reserved and unused. Do not configure it.
 - `NEXT_PUBLIC_SITE_URL`: canonical site origin, such as `https://news.example.com`. This is public and used for canonical URLs, structured data, sitemaps, and robots metadata.
 - `CONTENT_MODE`: use `published` by default. Set `dev_unpublished` only in local development to preview unpublished Supabase articles through Drizzle. Production forcibly falls back to published-only content.
 - `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`, `ADMIN_SESSION_SECRET`, and `ADMIN_ROLE`: server-only credentials for the authenticated `/admin` area. Generate the password hash with `npm run admin:hash -- 'your-password'`. Admin pages and publishing actions enforce the configured role on the server.
 
-The database module imports `server-only` and reads `DATABASE_URL` on the server using `postgres` + Drizzle. It is configured for serverless use with one connection per warm Vercel instance, prepared statements disabled for transaction pooling, and SSL required. Use separate database branches or databases for local, preview, and production environments.
+The database module imports `server-only` and selects the production or non-production transaction-pooler URL by deployment context. It uses `postgres` + Drizzle with one connection per warm Vercel instance, prepared statements disabled for transaction pooling, and SSL required. Use separate database branches or databases for local, preview, and production environments.
 
 ## Drizzle migrations
 
-The Drizzle configuration reads `DIRECT_URL` first, then `DATABASE_URL`, and uses `src/db/schema.ts` as its schema source. Use the direct URL for migrations.
+The Drizzle configuration reads `MIGRATION_SESSION_POOLER_URL` and uses `src/db/schema.ts` as its schema source.
 
 ```bash
 npm run db:generate  # generate a committed SQL migration after schema changes
-npm run db:migrate   # apply committed migrations to the DIRECT_URL database
+npm run db:migrate   # apply committed migrations to the MIGRATION_SESSION_POOLER_URL database
 npm run db:studio    # inspect the database locally
 ```
 
@@ -81,13 +83,13 @@ terraform plan -var-file=terraform.tfvars
 terraform apply -var-file=terraform.tfvars
 ```
 
-Run Drizzle migrations separately with `DIRECT_URL` supplied only to the migration job:
+Run Drizzle migrations separately with `MIGRATION_SESSION_POOLER_URL` supplied only to the migration job:
 
 ```bash
-DIRECT_URL="postgresql://..." npm run db:migrate
+MIGRATION_SESSION_POOLER_URL="postgresql://..." npm run db:migrate
 ```
 
-The Supabase transaction-pooler `DATABASE_URL` is provisioned to Vercel for runtime traffic. The privileged `DIRECT_URL` is intentionally not added to the running Vercel application.
+The production and non-production transaction-pooler variables are used by application runtime traffic. The session-pooler migration variable is used by build/CI migration jobs.
 
 Do not paste secrets into source files, `vercel.json`, Terraform variable files, or committed shell scripts. Keep Terraform state in a protected remote backend when the project is shared. If the project later uses a migration build hook, make it an explicit, reviewed release command and ensure it targets the correct environment.
 

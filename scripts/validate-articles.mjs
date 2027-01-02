@@ -39,13 +39,17 @@ function formatDate(value) {
 }
 
 async function main() {
-  if (!process.env.DATABASE_URL) {
+  const databaseUrl =
+    process.env.VERCEL_ENV === "production"
+      ? process.env.PRODUCTION_TRANSACTION_POOLER_URL
+      : process.env.NON_PRODUCTION_TRANSACTION_POOLER_URL;
+  if (!databaseUrl) {
     throw new Error(
-      "DATABASE_URL is required. This validator is read-only and uses the runtime pooler URL.",
+      "A transaction-pooler URL is required. This validator is read-only.",
     );
   }
 
-  const sql = postgres(getRuntimeDatabaseUrl(process.env.DATABASE_URL), {
+  const sql = postgres(getRuntimeDatabaseUrl(databaseUrl), {
     max: 1,
     prepare: false,
     ssl: "require",

@@ -1,6 +1,6 @@
 -- Destructive cleanup for the raw-event ingestion pipeline.
 -- Run only against the intended database, for example:
---   psql "$DIRECT_URL" -v ON_ERROR_STOP=1 -f scripts/clear-event-pipeline.sql
+--   psql "$MIGRATION_SESSION_POOLER_URL" -v ON_ERROR_STOP=1 -f scripts/clear-event-pipeline.sql
 --
 -- This removes raw observations and their canonicalized event records,
 -- together with dependent pipeline notifications/jobs.

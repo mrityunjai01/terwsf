@@ -5,7 +5,7 @@
 Use **Next.js + PostgreSQL + Drizzle ORM + a custom admin dashboard**, deployed on Vercel.
 
 - **Vercel:** frontend, server-rendered pages, API/Server Actions, previews, and cron-triggered jobs.
-- **PostgreSQL:** Supabase PostgreSQL, accessed through the Supabase transaction pooler at runtime and a direct connection for Drizzle migrations.
+- **PostgreSQL:** Supabase PostgreSQL, using separate transaction-pooler URLs for production and non-production runtime traffic and a session-pooler URL for migrations and CI.
 - **Drizzle:** typed schema, queries, and versioned migrations.
 - **Admin dashboard:** custom authenticated area for editorial workflows, ingestion, moderation, and publishing.
 - **Development preview:** optional `CONTENT_MODE=dev_unpublished` reads unpublished Supabase rows locally; production is hard-locked to published content.
@@ -63,14 +63,20 @@ Suggested scripts:
 
 Use `drizzle-kit push` for quick local experimentation only. Commit generated migrations and run `drizzle-kit migrate` in a controlled deployment or release step. Production schema changes should be backward-compatible with the currently deployed application.
 
-Example connection shape:
+The application selects the connection by context:
+
+- deployed production runtime: `PRODUCTION_TRANSACTION_POOLER_URL`;
+- local and preview runtime: `NON_PRODUCTION_TRANSACTION_POOLER_URL`;
+- migrations and CI: `MIGRATION_SESSION_POOLER_URL`.
+
+Example production runtime connection shape:
 
 ```ts
 // src/db/client.ts
 import postgres from "postgres";
 import { drizzle } from "drizzle-orm/postgres-js";
 
-const sql = postgres(process.env.DATABASE_URL!, {
+const sql = postgres(process.env.PRODUCTION_TRANSACTION_POOLER_URL!, {
   max: 1,
   prepare: false,
   ssl: "require",
@@ -78,7 +84,7 @@ const sql = postgres(process.env.DATABASE_URL!, {
 export const db = drizzle(sql);
 ```
 
-Keep the database client in a server-only module and import it from Server Components, Route Handlers, Server Actions, or background jobs—not client components. `DATABASE_URL` is the Supabase transaction-pooler URL for Vercel runtime traffic. `DIRECT_URL` is reserved for Drizzle migrations and CI.
+Keep the database client in a server-only module and import it from Server Components, Route Handlers, Server Actions, or background jobs—not client components. Use transaction pooling for runtime traffic and session pooling for migrations and CI. Do not use a direct Postgres connection.
 
 ## Core data model
 
@@ -141,7 +147,7 @@ Readers ──> Vercel CDN / Next.js
                  └── cron/jobs ────> ingestion API/feed ──> PostgreSQL
 
 Terraform ──> Vercel project, domains, runtime environments, and deployment settings
-Drizzle Kit ─> Supabase schema migrations via DIRECT_URL
+Drizzle Kit ─> Supabase schema migrations via MIGRATION_SESSION_POOLER_URL
 ```
 
 Suggested environments:
@@ -152,7 +158,7 @@ Suggested environments:
 
 ## Operational checklist
 
-- Configure `DATABASE_URL` separately for local, preview, and production.
+- Configure separate transaction-pooler URLs for local, preview, and production.
 - Use pooled/serverless database connectivity appropriate for Vercel functions.
 - Run migrations as a release step; do not run schema mutation on every request.
 - Add backups, retention, and restore testing at the database provider.

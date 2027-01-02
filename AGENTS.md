@@ -14,8 +14,10 @@ Do not rewrite, weaken, or reinterpret those requirements unless the user explic
 
 - Keep the application free of demo, fabricated, placeholder, or sample article data.
 - Use Supabase PostgreSQL through Drizzle ORM.
-- Keep `DATABASE_URL` server-only and use the Supabase transaction pooler for Vercel runtime traffic.
-- Keep `DIRECT_URL` for Drizzle migrations and CI only.
+- Keep `PRODUCTION_TRANSACTION_POOLER_URL` server-only for the production Vercel runtime.
+- Keep `NON_PRODUCTION_TRANSACTION_POOLER_URL` server-only for local and preview runtime traffic.
+- Keep `MIGRATION_SESSION_POOLER_URL` for Drizzle migrations and CI only.
+- Keep `DIRECT_CONNECTION_URL` unused and unconfigured.
 - `published: false` content may be previewed only with local `CONTENT_MODE=dev_unpublished`.
 - Production must always be published-only, regardless of environment-variable mistakes.
 - Regular and news sitemaps must include published, past-dated articles only; never include unpublished content.
