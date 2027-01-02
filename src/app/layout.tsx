@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: site.name, description: site.description },
 };
 
-export const revalidate = 300;
+export const revalidate = 120;
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const latestArticles = await getLatestArticles();

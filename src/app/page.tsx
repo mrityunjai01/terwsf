@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getArticleDisplayTitle, getVisibleArticles } from "@/src/lib/articles";
 import { CATEGORIES, CATEGORY_DESCRIPTIONS, categorySlug } from "@/src/lib/taxonomy";
 
-export const revalidate = 300;
+export const revalidate = 120;
 
 export default async function HomePage() {
   const articles = await getVisibleArticles();

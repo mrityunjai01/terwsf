@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { CategoryPage } from "@/src/app/_components/category-page";
 import { getArticlesByCategory } from "@/src/lib/articles";
 
-export const revalidate = 300;
+export const revalidate = 120;
 
 export async function generateMetadata(): Promise<Metadata> {
   const articles = await getArticlesByCategory("Markets");

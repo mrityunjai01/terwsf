@@ -7,7 +7,7 @@ import { site } from "@/src/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
 
-export const revalidate = 300;
+export const revalidate = 120;
 
 export async function generateStaticParams() {
   return (await getAuthors()).map((author) => ({ slug: author.slug }));

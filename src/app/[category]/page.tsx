@@ -12,7 +12,7 @@ function categoryFromSlug(slug: string): Article["category"] | undefined {
   return CATEGORIES.find((category) => categorySlug(category) === slug);
 }
 
-export const revalidate = 300;
+export const revalidate = 120;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { category: slug } = await params;
