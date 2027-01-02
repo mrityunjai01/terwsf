@@ -94,8 +94,6 @@ function toArticle(
 }
 
 async function fetchArticles(where?: SQL, limit?: number) {
-  if (!db) return [];
-
   const query = db
     .select({ article: articles, category: categories })
     .from(articles)
@@ -143,8 +141,6 @@ export function getArticleDisplayTitle(article: Pick<Article, "title" | "seoTitl
 }
 
 export async function getArticles(options: { includeUnpublished?: boolean; limit?: number } = {}) {
-  if (!db) return [];
-
   const includeUnpublished = options.includeUnpublished ?? includeUnpublishedInDevelopment;
   const now = new Date();
   return fetchArticles(
@@ -171,8 +167,6 @@ export async function getArticlesByCategory(
   category: Article["category"],
   options: { includeUnpublished?: boolean } = {},
 ) {
-  if (!db) return [];
-
   const includeUnpublished = options.includeUnpublished ?? includeUnpublishedInDevelopment;
   const now = new Date();
   const categoryFilter = eq(categories.name, category);
@@ -187,8 +181,6 @@ export async function getArticlesByAuthor(
   authorSlug: string,
   options: { includeUnpublished?: boolean } = {},
 ) {
-  if (!db) return [];
-
   const includeUnpublished = options.includeUnpublished ?? includeUnpublishedInDevelopment;
   const now = new Date();
   return fetchArticles(
@@ -217,8 +209,6 @@ export async function getArticleBySlug(
   slug: string,
   options: { includeUnpublished?: boolean } = {},
 ) {
-  if (!db) return undefined;
-
   const rows = await db
     .select({ article: articles, category: categories })
     .from(articles)
@@ -252,6 +242,5 @@ export function getAllArticles() {
  * missing categories, authors, article types, or media metadata.
  */
 export async function getRawArticlesForAdmin() {
-  if (!db) return [];
   return db.select().from(articles).orderBy(desc(articles.updatedAt));
 }

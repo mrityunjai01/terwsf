@@ -4,7 +4,10 @@ import postgres from "postgres";
 import { drizzle } from "drizzle-orm/postgres-js";
 
 const databaseUrl = process.env.DATABASE_URL;
-const isProductionBuild = process.env.NEXT_PHASE === "phase-production-build";
+
+if (!databaseUrl) {
+  throw new Error("DATABASE_URL is required");
+}
 
 function getRuntimeDatabaseUrl(value: string | undefined) {
   if (!value) return value;
@@ -27,12 +30,10 @@ const globalForDatabase = globalThis as typeof globalThis & {
 // Postgres client across reloads so each refresh does not consume another
 // connection from Supabase's project connection limit.
 export const sql =
-  databaseUrl && !isProductionBuild
-    ? (globalForDatabase.__wsfSql ??= postgres(getRuntimeDatabaseUrl(databaseUrl)!, {
-        max: 1,
-        prepare: false,
-        ssl: "require",
-      }))
-    : null;
+  (globalForDatabase.__wsfSql ??= postgres(getRuntimeDatabaseUrl(databaseUrl)!, {
+    max: 1,
+    prepare: false,
+    ssl: "require",
+  }));
 
-export const db = sql ? drizzle(sql) : null;
+export const db = drizzle(sql);
