@@ -3,6 +3,8 @@ import { loginAdmin } from "@/src/app/admin/login/actions";
 import { getAdminSession, isAdminAuthConfigured } from "@/src/lib/admin-auth";
 import { redirect } from "next/navigation";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Admin login",
   robots: { index: false, follow: false },
