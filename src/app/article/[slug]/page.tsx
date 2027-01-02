@@ -40,7 +40,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const publicArticle = isPublicArticle(article);
   const url = `${site.url}/article/${article.slug}`;
   return {
-    title: article.seoTitle ?? article.title,
+    // Keep the page title aligned with the visible headline and structured data.
+    // SEO descriptions may still be overridden independently below.
+    title: article.title,
     description: article.seoDescription ?? article.dek,
     alternates: { canonical: url },
     robots: { index: publicArticle, follow: true, "max-image-preview": "large" },
