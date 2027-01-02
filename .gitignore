@@ -29,8 +29,7 @@ dist/
 crash.log
 crash.*.log
 
-# Drizzle local artifacts
-drizzle/meta/_journal.json
+# Drizzle snapshots are tracked; migration journal is tracked with them.
 
 # TypeScript
 *.tsbuildinfo
